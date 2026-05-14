@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Icon Generator</title></head>
+<body style="text-align:center;font-family:sans-serif;padding:40px;">
+  <h2>PWA 图标生成器</h2>
+  <p>点击按钮下载 192x192 和 512x512 的 PNG 图标</p>
+  <canvas id="c" width="512" height="512" style="display:none"></canvas>
+  <button onclick="generate()" style="padding:16px 40px;font-size:18px;cursor:pointer;background:#6c5ce7;color:#fff;border:none;border-radius:12px;">生成并下载图标</button>
+  <p style="color:#999;margin-top:16px;">下载后将 icon-192.png 和 icon-512.png 放到与 index.html 同一目录</p>
+  <script>
+  async function generate() {
+    var c=document.getElementById('c'), ctx=c.getContext('2d');
+    // Icon: purple gradient background + white "点" text
+    function drawIcon(size) {
+      c.width=c.height=size;
+      var grad=ctx.createLinearGradient(0,0,size,size);
+      grad.addColorStop(0,'#6c5ce7'); grad.addColorStop(1,'#4834d4');
+      ctx.beginPath(); ctx.roundRect(0,0,size,size,size*0.2); ctx.fillStyle=grad; ctx.fill();
+      ctx.fillStyle='white'; ctx.font='bold '+(size*0.5)+'px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('点',size/2,size/2+size*0.02);
+      return new Promise(function(r){c.toBlob(function(b){r(b);},'image/png');});
+    }
+    function download(blob,name) {
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click();
+    }
+    download(await drawIcon(192),'icon-192.png');
+    setTimeout(async function(){ download(await drawIcon(512),'icon-512.png'); },200);
+  }
+  </script>
+</body></html>

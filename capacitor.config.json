@@ -1,0 +1,17 @@
+{
+  "appId": "com.classroom.randompicker",
+  "appName": "靳老师专属",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "buildOptions": {
+      "keystorePath": "",
+      "keystoreAlias": "",
+      "keystorePassword": "",
+      "keystoreAliasPassword": ""
+    }
+  },
+  "plugins": {}
+}

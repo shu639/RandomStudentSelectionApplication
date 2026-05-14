@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>靳老师专属</title>
+
+  <!-- PWA Meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="课堂点名">
+  <meta name="theme-color" content="#6c5ce7">
+  <meta name="description" content="课堂随机点名软件">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+  <style>
+    :root {
+      --bg-primary: #0f0f1a;
+      --bg-secondary: #1a1a2e;
+      --bg-card: #16213e;
+      --bg-input: #1a1a2e;
+      --text-primary: #e0e0e0;
+      --text-secondary: #a0a0b8;
+      --text-muted: #6c6c80;
+      --accent: #6c5ce7;
+      --accent-hover: #7d6ff0;
+      --accent-glow: rgba(108,92,231,0.4);
+      --accent-secondary: #00cec9;
+      --danger: #e74c3c;
+      --danger-hover: #ff5c4a;
+      --border: #2a2a4a;
+      --border-light: #3a3a5a;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+      --shadow-glow: 0 0 20px var(--accent-glow);
+      --transition-fast: 0.15s ease;
+      --transition-normal: 0.25s ease;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f0f2f5;
+      --bg-secondary: #ffffff;
+      --bg-card: #ffffff;
+      --bg-input: #f5f6fa;
+      --text-primary: #2d3436;
+      --text-secondary: #636e72;
+      --text-muted: #b2bec3;
+      --accent: #6c5ce7;
+      --accent-hover: #5a4bd1;
+      --accent-secondary: #00b894;
+      --border: #dfe6e9;
+      --border-light: #e8ecf0;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    html, body {
+      height: 100%; overflow: hidden;
+      font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+      font-size: 15px; color: var(--text-primary);
+      background: var(--bg-primary);
+      user-select: none; -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body { display:flex; flex-direction:column; height:100vh; height:100dvh; }
+
+    /* ---- Toolbar ---- */
+    #toolbar {
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 10px 16px; background:var(--bg-secondary);
+      border-bottom:1px solid var(--border);
+      flex-shrink:0; gap:6px;
+    }
+    .app-title {
+      font-size:18px; font-weight:700; color:var(--accent);
+      letter-spacing:1px; white-space:nowrap;
+    }
+    .toolbar-actions { display:flex; gap:6px; align-items:center; }
+    .btn-tool {
+      padding:8px 14px; background:transparent; color:var(--text-secondary);
+      border:1px solid var(--border); border-radius:var(--radius-sm);
+      font-size:13px; font-weight:500; cursor:pointer;
+      transition:all var(--transition-fast); white-space:nowrap;
+    }
+    .btn-tool:hover, .btn-tool:active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .toolbar-divider { width:1px; height:20px; background:var(--border); }
+    .btn-icon {
+      width:36px; height:36px; border:none; border-radius:var(--radius-sm);
+      background:transparent; color:var(--text-primary); font-size:18px;
+      cursor:pointer; display:flex; align-items:center; justify-content:center;
+    }
+    .btn-icon:active { transform:scale(0.9); }
+
+    /* ---- Main ---- */
+    #app-container { flex:1; display:flex; overflow:hidden; }
+
+    /* ---- Picker ---- */
+    #picker-area {
+      flex:1; display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      padding: 32px 20px; gap: 28px;
+    }
+    .name-display {
+      width:100%; max-width:600px; min-height:140px;
+      display:flex; align-items:center; justify-content:center;
+      background:var(--bg-card); border:2px solid var(--border);
+      border-radius:var(--radius-lg); padding:28px 20px;
+      transition:border-color var(--transition-normal), box-shadow var(--transition-normal);
+    }
+    .name-display.selected {
+      border-color:var(--accent); box-shadow:var(--shadow-glow);
+      animation: pulseGlow 0.6s ease-out;
+    }
+    @keyframes pulseGlow {
+      0% { box-shadow:0 0 0 var(--accent-glow); }
+      50% { box-shadow:0 0 40px var(--accent-glow), 0 0 80px rgba(108,92,231,0.2); }
+      100% { box-shadow:var(--shadow-glow); }
+    }
+    #rolling-name {
+      font-size:clamp(48px, 10vw, 80px); font-weight:900;
+      color:var(--text-primary); text-align:center; word-break:break-all;
+      line-height:1.2;
+    }
+    #rolling-name.rolling { animation:textFlicker 0.1s infinite; }
+    @keyframes textFlicker {
+      0%,100% { opacity:1; } 50% { opacity:0.85; }
+    }
+    #rolling-name.slowing {
+      animation:slowDown 0.6s cubic-bezier(0.25,0.46,0.45,0.94) forwards;
+    }
+    @keyframes slowDown {
+      0% { transform:translateY(-8px); opacity:0.7; }
+      100% { transform:translateY(0); opacity:1; }
+    }
+
+    .picker-controls {
+      display:flex; gap:12px; align-items:center;
+      flex-wrap:wrap; justify-content:center;
+    }
+    .history-bar {
+      display:flex; align-items:center; gap:8px;
+      padding:10px 16px; background:var(--bg-card);
+      border:1px solid var(--border); border-radius:var(--radius-md);
+      font-size:13px; max-width:600px; width:100%; flex-wrap:wrap;
+    }
+    .history-label { color:var(--text-secondary); white-space:nowrap; }
+    .history-list {
+      color:var(--accent-secondary); font-weight:600; flex:1;
+      overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    }
+
+    /* ---- Buttons ---- */
+    button {
+      font-family:inherit; cursor:pointer; border:none; outline:none;
+      transition:all var(--transition-fast); position:relative; overflow:hidden;
+      -webkit-tap-highlight-color:transparent;
+    }
+    button:active { transform:scale(0.96); }
+    .btn-primary {
+      background:var(--accent); color:#fff; padding:12px 22px;
+      border-radius:var(--radius-sm); font-size:15px; font-weight:600;
+      min-height:44px;
+    }
+    .btn-primary:hover { background:var(--accent-hover); box-shadow:0 4px 12px var(--accent-glow); }
+    .btn-primary:disabled { opacity:0.5; cursor:not-allowed; }
+    .btn-large {
+      padding:16px 36px; font-size:18px; border-radius:var(--radius-md);
+      font-weight:700; letter-spacing:1px; min-height:56px;
+    }
+    .btn-secondary {
+      background:var(--bg-card); color:var(--text-primary);
+      border:2px solid var(--border); padding:12px 22px;
+      border-radius:var(--radius-sm); font-size:15px; font-weight:600; min-height:44px;
+    }
+    .btn-secondary:hover { border-color:var(--accent); color:var(--accent); }
+    .btn-secondary:disabled { opacity:0.4; cursor:not-allowed; }
+    .btn-outline {
+      background:transparent; color:var(--text-secondary);
+      border:1px solid var(--border); padding:10px 16px;
+      border-radius:var(--radius-sm); font-size:14px; min-height:44px;
+    }
+    .btn-outline:hover { border-color:var(--accent); color:var(--accent); }
+    .btn-small { padding:10px 16px; font-size:14px; border-radius:var(--radius-sm); font-weight:600; min-height:40px; }
+    .btn-danger {
+      background:var(--danger); color:#fff; padding:6px 12px;
+      border-radius:4px; font-size:12px; min-height:32px;
+    }
+    .btn-danger:hover { background:var(--danger-hover); }
+
+    /* ---- Modal ---- */
+    .modal-overlay {
+      position:fixed; top:0; left:0; right:0; bottom:0;
+      background:rgba(0,0,0,0.55); display:flex;
+      align-items:center; justify-content:center;
+      z-index:10000; animation:fadeIn 0.2s ease;
+      padding:16px;
+    }
+    .modal-panel {
+      background:var(--bg-secondary); border:1px solid var(--border);
+      border-radius:var(--radius-lg); width:500px; max-width:100%;
+      max-height:85vh; max-height:85dvh; display:flex; flex-direction:column;
+      box-shadow:var(--shadow-lg); animation:modalSlideIn 0.25s ease;
+    }
+    @keyframes modalSlideIn {
+      from { opacity:0; transform:translateY(-20px) scale(0.95); }
+      to { opacity:1; transform:translateY(0) scale(1); }
+    }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+    .modal-header {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 18px; border-bottom:1px solid var(--border); flex-shrink:0;
+    }
+    .modal-header h2 { font-size:16px; font-weight:700; }
+    .btn-close {
+      width:36px; height:36px; border-radius:50%; border:none;
+      background:transparent; color:var(--text-muted); font-size:24px;
+      cursor:pointer; display:flex; align-items:center; justify-content:center;
+      line-height:1;
+    }
+    .btn-close:hover { background:var(--danger); color:#fff; }
+    .modal-body { padding:14px 18px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:10px; }
+
+    /* ---- Inputs ---- */
+    .input-group { display:flex; gap:8px; }
+    .input-group input {
+      flex:1; padding:12px 14px; border:1px solid var(--border);
+      border-radius:var(--radius-sm); background:var(--bg-input);
+      color:var(--text-primary); font-size:15px; outline:none;
+      min-height:44px;
+    }
+    .input-group input:focus { border-color:var(--accent); }
+    .input-group input::placeholder { color:var(--text-muted); }
+    .btn-row { display:flex; gap:8px; flex-wrap:wrap; }
+
+    /* ---- Student list ---- */
+    .student-list-container { flex:1; display:flex; flex-direction:column; overflow:hidden; min-height:200px; }
+    .list-header {
+      display:flex; padding:8px 12px; font-size:12px;
+      color:var(--text-muted); font-weight:600;
+      border-bottom:1px solid var(--border);
+    }
+    .list-header span:nth-child(1) { flex:1; }
+    .list-header span:nth-child(2) { width:56px; text-align:center; }
+    .list-header span:nth-child(3) { width:50px; text-align:center; }
+    .student-list { list-style:none; overflow-y:auto; flex:1; }
+    .student-list li {
+      display:flex; align-items:center; padding:8px 12px;
+      border-bottom:1px solid var(--border); gap:4px;
+    }
+    .student-list li:hover { background:var(--bg-card); }
+    .student-name { flex:1; font-weight:500; cursor:pointer; }
+    .student-name:hover { color:var(--accent); }
+    .weight-control { width:56px; text-align:center; }
+    .weight-control select {
+      width:100%; padding:4px; border:1px solid var(--border);
+      border-radius:4px; background:var(--bg-input);
+      color:var(--text-primary); font-size:13px; cursor:pointer;
+    }
+    .student-actions { width:50px; display:flex; gap:4px; justify-content:center; }
+    .edit-input {
+      flex:1; padding:6px 8px; border:1px solid var(--accent);
+      border-radius:4px; background:var(--bg-input);
+      color:var(--text-primary); font-size:15px; outline:none; min-height:40px;
+    }
+
+    /* ---- Groups ---- */
+    .group-list-container { flex:1; overflow-y:auto; min-height:120px; }
+    .group-list { list-style:none; }
+    .group-list li {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:10px 12px; border-bottom:1px solid var(--border);
+    }
+    .group-list li:hover { background:var(--bg-card); }
+    .group-name { font-weight:600; }
+    .group-members { font-size:12px; color:var(--text-muted); display:block; }
+    .group-result { padding:12px; text-align:center; font-size:16px; font-weight:700; color:var(--accent); min-height:44px; }
+
+    /* ---- Settings ---- */
+    .setting-item {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 0; border-bottom:1px solid var(--border); gap:12px;
+    }
+    .setting-item label:first-child { font-size:14px; color:var(--text-secondary); white-space:nowrap; }
+    .setting-item input[type="range"] { flex:1; accent-color:var(--accent); height:4px; cursor:pointer; }
+    .setting-item input[type="range"] + span { width:50px; font-size:12px; color:var(--text-muted); text-align:right; }
+
+    /* ---- Toggle switch ---- */
+    .switch { position:relative; width:48px; height:28px; display:inline-block; flex-shrink:0; }
+    .switch input { opacity:0; width:0; height:0; }
+    .slider {
+      position:absolute; cursor:pointer; top:0;left:0;right:0;bottom:0;
+      background:var(--border); border-radius:28px; transition:var(--transition-normal);
+    }
+    .slider::before {
+      content:''; position:absolute; height:22px; width:22px;
+      left:3px; bottom:3px; background:#fff; border-radius:50%;
+      transition:var(--transition-normal);
+    }
+    .switch input:checked + .slider { background:var(--accent); }
+    .switch input:checked + .slider::before { transform:translateX(20px); }
+
+    /* ---- Status bar ---- */
+    #status-bar {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:8px 16px; background:var(--bg-secondary);
+      border-top:1px solid var(--border); font-size:12px;
+      color:var(--text-muted); flex-shrink:0;
+      padding-bottom:calc(8px + var(--safe-bottom));
+    }
+
+    /* ---- Confirm / Toast ---- */
+    .confirm-box {
+      background:var(--bg-secondary); border:1px solid var(--border);
+      border-radius:var(--radius-lg); padding:24px; min-width:280px;
+      box-shadow:var(--shadow-lg);
+    }
+    .confirm-box h3 { margin-bottom:12px; }
+    .confirm-box p { color:var(--text-secondary); margin-bottom:20px; font-size:14px; }
+    .confirm-actions { display:flex; gap:8px; justify-content:flex-end; }
+    .toast {
+      position:fixed; bottom:60px; left:50%; transform:translateX(-50%);
+      background:var(--accent); color:#fff; padding:14px 24px;
+      border-radius:var(--radius-md); font-size:14px; font-weight:600;
+      box-shadow:var(--shadow-md); z-index:99999;
+      animation:toastIn 0.3s ease, toastOut 0.3s ease 2s forwards;
+      pointer-events:none;
+    }
+    @keyframes toastIn {
+      from { opacity:0; transform:translateX(-50%) translateY(20px); }
+      to { opacity:1; transform:translateX(-50%) translateY(0); }
+    }
+    @keyframes toastOut {
+      from { opacity:1; } to { opacity:0; }
+    }
+
+    /* ---- Scrollbar ---- */
+    ::-webkit-scrollbar { width:4px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+    /* ---- Mobile tweaks ---- */
+    @media (max-width:480px) {
+      .app-title { font-size:15px; }
+      .btn-tool { padding:6px 10px; font-size:12px; }
+      .toolbar-divider { display:none; }
+      #picker-area { padding:24px 16px; gap:20px; }
+      .name-display { min-height:100px; padding:20px 16px; }
+      .picker-controls { gap:8px; }
+      .btn-large { padding:14px 28px; font-size:16px; min-height:48px; }
+      .history-bar { font-size:12px; padding:8px 12px; }
+    }
+
+    /* ---- Install banner ---- */
+    #install-banner {
+      display:none; position:fixed; top:0; left:0; right:0;
+      background:var(--accent); color:#fff; padding:12px 16px;
+      text-align:center; font-size:14px; font-weight:600;
+      z-index:9999; cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="install-banner">点击安装到手机桌面</div>
+
+  <!-- Toolbar -->
+  <header id="toolbar">
+    <h1 class="app-title">靳老师专属</h1>
+    <div class="toolbar-actions">
+      <button id="btn-open-list" class="btn-tool">名单</button>
+      <button id="btn-open-group" class="btn-tool">分组</button>
+      <button id="btn-open-settings" class="btn-tool">设置</button>
+      <span class="toolbar-divider"></span>
+      <button id="btn-theme" class="btn-icon">🌓</button>
+      <button id="btn-fullscreen" class="btn-icon">⛶</button>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main id="app-container">
+    <section id="picker-area">
+      <div id="name-display" class="name-display">
+        <span id="rolling-name">准备点名</span>
+      </div>
+      <div class="picker-controls">
+        <button id="btn-start" class="btn-primary btn-large">开始点名</button>
+        <button id="btn-stop" class="btn-secondary btn-large" disabled>停止</button>
+        <button id="btn-reset" class="btn-outline">重置本轮记录</button>
+      </div>
+      <div id="history-bar" class="history-bar">
+        <span class="history-label">本轮已点：</span>
+        <span id="history-list" class="history-list">暂无</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Status bar -->
+  <footer id="status-bar">
+    <span id="status-text">就绪</span>
+    <span>共 <span id="count-total">0</span> 人</span>
+  </footer>
+
+  <!-- Modal: Student list -->
+  <div id="modal-list" class="modal-overlay" style="display:none">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>学生名单</h2>
+        <button class="btn-close" data-close="modal-list">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <input type="text" id="input-add" placeholder="输入学生姓名，按 Enter 添加" maxlength="20" enterkeyhint="done">
+          <button id="btn-add" class="btn-small btn-primary">添加</button>
+        </div>
+        <div class="btn-row">
+          <button id="btn-import" class="btn-small btn-outline">导入TXT</button>
+          <button id="btn-export" class="btn-small btn-outline">导出TXT</button>
+        </div>
+        <div class="student-list-container">
+          <div class="list-header"><span>姓名</span><span>权重</span><span>操作</span></div>
+          <ul id="student-list" class="student-list"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Groups -->
+  <div id="modal-group" class="modal-overlay" style="display:none">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>分组管理</h2>
+        <button class="btn-close" data-close="modal-group">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <input type="text" id="input-group-name" placeholder="输入分组名称" maxlength="10" enterkeyhint="done">
+          <button id="btn-add-group" class="btn-small btn-primary">创建分组</button>
+        </div>
+        <div class="group-list-container">
+          <ul id="group-list" class="group-list"></ul>
+        </div>
+        <button id="btn-pick-group" class="btn-primary" style="width:100%;margin-top:8px">随机抽取一组</button>
+        <div id="group-result" class="group-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Settings -->
+  <div id="modal-settings" class="modal-overlay" style="display:none">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>设置</h2>
+        <button class="btn-close" data-close="modal-settings">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-item">
+          <label for="setting-speed">滚动速度</label>
+          <input type="range" id="setting-speed" min="30" max="200" value="60" step="5">
+          <span id="speed-value">60ms</span>
+        </div>
+        <div class="setting-item">
+          <label for="setting-repeat">允许重复抽取</label>
+          <label class="switch">
+            <input type="checkbox" id="setting-repeat">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-item">
+          <label for="setting-font-size">字体大小</label>
+          <input type="range" id="setting-font-size" min="40" max="120" value="80" step="5">
+          <span id="font-size-value">80px</span>
+        </div>
+        <div class="setting-item">
+          <label for="setting-sound">音效</label>
+          <label class="switch">
+            <input type="checkbox" id="setting-sound" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    // ============ State ============
+    var state = {
+      students: [],
+      groups: [],
+      pickedHistory: [],
+      isRolling: false,
+      rollingTimer: null,
+      currentIndex: -1,
+      settings: { speed:60, allowRepeat:false, fontSize:80, soundEnabled:true },
+      theme: 'dark'
+    };
+
+    // ============ Audio ============
+    var AudioCtx = null;
+    function initAudio() {
+      if (AudioCtx) return;
+      try { AudioCtx = new (window.AudioContext||window.webkitAudioContext)(); } catch(e) {}
+    }
+    function playTick() {
+      if (!state.settings.soundEnabled || !AudioCtx) return;
+      try {
+        var o = AudioCtx.createOscillator();
+        var g = AudioCtx.createGain();
+        o.connect(g); g.connect(AudioCtx.destination);
+        o.type='sine'; o.frequency.setValueAtTime(880,AudioCtx.currentTime);
+        g.gain.setValueAtTime(0.08,AudioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001,AudioCtx.currentTime+0.05);
+        o.start(AudioCtx.currentTime); o.stop(AudioCtx.currentTime+0.05);
+      } catch(e) {}
+    }
+    function playDing() {
+      if (!state.settings.soundEnabled || !AudioCtx) return;
+      try {
+        [880,1320].forEach(function(f,i) {
+          var o = AudioCtx.createOscillator();
+          var g = AudioCtx.createGain();
+          o.connect(g); g.connect(AudioCtx.destination);
+          o.type='triangle'; o.frequency.setValueAtTime(f,AudioCtx.currentTime+i*0.04);
+          g.gain.setValueAtTime(0.2,AudioCtx.currentTime+i*0.04);
+          g.gain.exponentialRampToValueAtTime(0.001,AudioCtx.currentTime+i*0.04+0.4);
+          o.start(AudioCtx.currentTime+i*0.04); o.stop(AudioCtx.currentTime+i*0.04+0.4);
+        });
+      } catch(e) {}
+    }
+
+    // ============ DataStore ============
+    function loadStudents() {
+      try {
+        var raw = localStorage.getItem('picker_students');
+        if (raw) { var d=JSON.parse(raw); if (Array.isArray(d)&&d.length>0) return d; }
+      } catch(e) {}
+      var def=[];
+      for (var i=1;i<=30;i++) def.push({name:'学生'+('0'+i).slice(-2),weight:1,group:''});
+      return def;
+    }
+    function saveStudents() { localStorage.setItem('picker_students',JSON.stringify(state.students)); }
+    function loadSettings() {
+      try { var r=localStorage.getItem('picker_settings'); return r?JSON.parse(r):null; } catch(e) { return null; }
+    }
+    function saveSettings() { localStorage.setItem('picker_settings',JSON.stringify(state.settings)); }
+    function loadTheme() { return localStorage.getItem('picker_theme')||'dark'; }
+    function saveTheme() { localStorage.setItem('picker_theme',state.theme); }
+
+    // ============ DOM refs ============
+    var $ = function(id) { return document.getElementById(id); };
+    var dom = {};
+    ['rolling-name','name-display','btn-start','btn-stop','btn-reset','btn-theme','btn-fullscreen',
+     'btn-open-list','btn-open-group','btn-open-settings','modal-list','modal-group','modal-settings',
+     'student-list','input-add','btn-add','btn-import','btn-export','count-total','history-list','status-text',
+     'input-group-name','btn-add-group','group-list','btn-pick-group','group-result',
+     'setting-speed','speed-value','setting-repeat','setting-font-size','font-size-value','setting-sound'
+    ].forEach(function(id) { dom[id.replace(/-/g,'')] = $(id) || document.getElementById(id); });
+
+    // ============ Helpers ============
+    function esc(s) { var d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+    function toast(m) {
+      var t=document.createElement('div'); t.className='toast'; t.textContent=m;
+      document.body.appendChild(t);
+      setTimeout(function() { if(t.parentNode) t.parentNode.removeChild(t); },2500);
+    }
+    function setStatus(t) { dom.statustext.textContent = t; }
+    function confirm(msg) {
+      return new Promise(function(resolve) {
+        var o=document.createElement('div'); o.className='modal-overlay'; o.style.zIndex='10001';
+        o.innerHTML='<div class="confirm-box"><p>'+msg+'</p><div class="confirm-actions"><button class="btn-outline cancel-btn">取消</button><button class="btn-danger confirm-btn">确定</button></div></div>';
+        document.body.appendChild(o);
+        o.querySelector('.cancel-btn').addEventListener('click',function(){o.remove();resolve(false);});
+        o.querySelector('.confirm-btn').addEventListener('click',function(){o.remove();resolve(true);});
+        o.addEventListener('click',function(e){if(e.target===o){o.remove();resolve(false);}});
+      });
+    }
+
+    // ============ Theme ============
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme',state.theme);
+      dom.btntheme.textContent = state.theme==='dark'?'☀️':'🌙';
+    }
+    function toggleTheme() { state.theme=state.theme==='dark'?'light':'dark'; applyTheme(); saveTheme(); }
+
+    // ============ Settings sync ============
+    function syncSettingsUI() {
+      dom.settingspeed.value=state.settings.speed; dom.speedvalue.textContent=state.settings.speed+'ms';
+      dom.settingrepeat.checked=state.settings.allowRepeat;
+      dom.settingfontsize.value=state.settings.fontSize; dom.fontsizevalue.textContent=state.settings.fontSize+'px';
+      dom.settingsound.checked=state.settings.soundEnabled;
+      applyFontSize();
+    }
+    function applyFontSize() {
+      document.getElementById('rolling-name').style.fontSize = state.settings.fontSize+'px';
+    }
+
+    // ============ Group rebuild ============
+    function rebuildGroups() {
+      var map={};
+      state.students.forEach(function(s,i) {
+        if(s.group) { if(!map[s.group]) map[s.group]=[]; map[s.group].push(i); }
+      });
+      state.groups=Object.keys(map).map(function(k) { return {name:k,members:map[k]}; });
+    }
+    function rebuildGroupsAfterDelete(delIdx) {
+      state.groups.forEach(function(g) {
+        g.members = g.members.filter(function(i) { return i!==delIdx; })
+          .map(function(i) { return i>delIdx?i-1:i; });
+      });
+      state.students.forEach(function(s) { s.group=''; });
+      state.groups.forEach(function(g) {
+        g.members.forEach(function(i) { if(i<state.students.length) state.students[i].group=g.name; });
+      });
+    }
+
+    // ============ Render ============
+    function renderStudentList() {
+      dom.studentlist.innerHTML='';
+      if(state.students.length===0) {
+        var li=document.createElement('li');
+        li.style.cssText='justify-content:center;color:var(--text-muted);padding:20px';
+        li.textContent='还没有添加学生';
+        dom.studentlist.appendChild(li); return;
+      }
+      state.students.forEach(function(s,i) {
+        var sel=['0.2','0.5','0.8','1','1.5','2'].map(function(v) {
+          return '<option value="'+v+'"'+(s.weight===parseFloat(v)?' selected':'')+'>'+v+'x</option>';
+        }).join('');
+        var li=document.createElement('li');
+        li.innerHTML='<span class="student-name" data-idx="'+i+'" title="双击编辑">'+esc(s.name)+'</span>'+
+          '<span class="weight-control"><select data-idx="'+i+'" class="weight-select">'+sel+'</select></span>'+
+          '<span class="student-actions"><button class="btn-danger" data-del="'+i+'">✕</button></span>';
+        dom.studentlist.appendChild(li);
+      });
+      dom.studentlist.querySelectorAll('.student-name').forEach(function(sp) {
+        sp.addEventListener('dblclick',function(){ startEdit(+sp.dataset.idx,sp); });
+      });
+      dom.studentlist.querySelectorAll('.weight-select').forEach(function(sel) {
+        sel.addEventListener('change',function(){ changeWeight(+sel.dataset.idx,parseFloat(sel.value)); });
+      });
+      dom.studentlist.querySelectorAll('[data-del]').forEach(function(b) {
+        b.addEventListener('click',function(){ deleteStudent(+b.dataset.del); });
+      });
+    }
+    function renderGroupList() {
+      dom.grouplist.innerHTML='';
+      if(state.groups.length===0) {
+        var li=document.createElement('li');
+        li.style.cssText='justify-content:center;color:var(--text-muted);padding:20px';
+        li.textContent='还没有创建分组';
+        dom.grouplist.appendChild(li); return;
+      }
+      state.groups.forEach(function(g,i) {
+        var names=g.members.map(function(j) { return state.students[j].name; }).join('、');
+        var li=document.createElement('li');
+        li.innerHTML='<div><span class="group-name">'+esc(g.name)+'</span><span class="group-members">('+g.members.length+'人: '+esc(names)+')</span></div>'+
+          '<button class="btn-danger" data-delg="'+i+'">删除</button>';
+        dom.grouplist.appendChild(li);
+      });
+      dom.grouplist.querySelectorAll('[data-delg]').forEach(function(b) {
+        b.addEventListener('click',function(){ deleteGroup(+b.dataset.delg); });
+      });
+    }
+    function updateCount() { dom.counttotal.textContent=state.students.length; }
+    function updateHistory() {
+      if(state.pickedHistory.length===0) { dom.historylist.textContent='暂无'; return; }
+      dom.historylist.textContent = state.pickedHistory.map(function(i) { return state.students[i].name; }).join(' → ');
+    }
+
+    // ============ Student CRUD ============
+    function addStudent(name) {
+      var t=name.trim();
+      if(!t) { toast('请输入学生姓名'); return; }
+      if(t.length>20) { toast('姓名不能超过20个字'); return; }
+      if(state.students.some(function(s) { return s.name===t; })) { toast('「'+t+'」已存在'); return; }
+      state.students.push({name:t,weight:1,group:''});
+      saveStudents(); renderStudentList(); updateCount();
+      dom.inputadd.value=''; dom.inputadd.focus();
+      setStatus('已添加：'+t);
+    }
+    async function deleteStudent(idx) {
+      var name=state.students[idx].name;
+      if(!(await confirm('确定要删除「'+name+'」吗？'))) return;
+      state.students.splice(idx,1);
+      rebuildGroupsAfterDelete(idx);
+      state.pickedHistory = state.pickedHistory.filter(function(i) { return i!==idx; })
+        .map(function(i) { return i>idx?i-1:i; });
+      saveStudents(); renderStudentList(); renderGroupList(); updateCount(); updateHistory();
+      setStatus('已删除：'+name);
+    }
+    function startEdit(idx,span) {
+      var inp=document.createElement('input'); inp.type='text'; inp.className='edit-input';
+      inp.value=state.students[idx].name; inp.maxLength=20;
+      span.replaceWith(inp); inp.focus(); inp.select();
+      function finish() {
+        var nn=inp.value.trim();
+        if(nn&&nn!==state.students[idx].name) {
+          if(state.students.some(function(s,i) { return i!==idx&&s.name===nn; })) { toast('「'+nn+'」已存在'); renderStudentList(); return; }
+          state.students[idx].name=nn;
+          saveStudents(); renderStudentList(); renderGroupList(); updateHistory();
+          setStatus('已改名：'+nn);
+        } else { renderStudentList(); }
+      }
+      inp.addEventListener('blur',finish);
+      inp.addEventListener('keydown',function(e) { if(e.key==='Enter') inp.blur(); else if(e.key==='Escape') { inp.value=state.students[idx].name; inp.blur(); } });
+    }
+    function changeWeight(idx,w) { state.students[idx].weight=w; saveStudents(); setStatus(state.students[idx].name+' 权重已设为 '+w+'x'); }
+
+    // ============ Import/Export ============
+    async function importTxt() {
+      return new Promise(function(resolve) {
+        var inp=document.createElement('input'); inp.type='file'; inp.accept='.txt';
+        inp.onchange=function() {
+          var f=inp.files[0]; if(!f) { resolve(null); return; }
+          var r=new FileReader();
+          r.onload=function(e) {
+            var names=e.target.result.split(/\r?\n/).map(function(l){return l.trim();}).filter(function(l){return l.length>0;});
+            resolve(names);
+          };
+          r.onerror=function(){resolve(null);};
+          r.readAsText(f,'UTF-8');
+        };
+        var focusHandler=function() { window.removeEventListener('focus',focusHandler); setTimeout(function(){ if(!inp.files||inp.files.length===0) resolve(null); },300); };
+        window.addEventListener('focus',focusHandler);
+        inp.click();
+      }).then(function(names) {
+        if(!names) return;
+        var added=0;
+        names.forEach(function(n) {
+          if(!state.students.some(function(s){return s.name===n;})) { state.students.push({name:n,weight:1,group:''}); added++; }
+        });
+        saveStudents(); rebuildGroups(); renderStudentList(); renderGroupList(); updateCount();
+        setStatus('导入完成，新增 '+added+' 名学生');
+        toast('成功导入 '+added+' 名学生');
+      });
+    }
+    function exportTxt() {
+      if(state.students.length===0) { toast('名单为空，无法导出'); return; }
+      var content='﻿'+state.students.map(function(s){return s.name;}).join('\r\n');
+      var blob=new Blob([content],{type:'text/plain;charset=UTF-8'});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a'); a.href=url; a.download='学生名单.txt'; a.click();
+      URL.revokeObjectURL(url);
+      toast('导出成功');
+    }
+
+    // ============ Groups ============
+    async function addGroup() {
+      var name=dom.inputgroupname.value.trim();
+      if(!name) { toast('请输入分组名称'); return; }
+      if(state.groups.some(function(g){return g.name===name;})) { toast('该分组已存在'); return; }
+      state.groups.push({name:name,members:[]});
+      await selectMembers(name);
+      saveStudents(); renderGroupList();
+      dom.inputgroupname.value='';
+      setStatus('分组「'+name+'」已创建');
+    }
+    function selectMembers(groupName) {
+      return new Promise(function(resolve) {
+        var o=document.createElement('div'); o.className='modal-overlay';
+        var cbs=state.students.map(function(s,i) {
+          var inOther=s.group&&s.group!==groupName;
+          return '<label style="display:block;padding:10px 0;cursor:pointer;'+(inOther?'opacity:0.4':'')+'"><input type="checkbox" value="'+i+'"'+(s.group===groupName?' checked':'')+(inOther?' disabled':'')+'> '+esc(s.name)+(inOther?' (已在「'+s.group+'」中)':'')+'</label>';
+        }).join('');
+        o.innerHTML='<div class="confirm-box" style="max-height:80vh;overflow-y:auto;width:440px;max-width:92vw;"><h3>选择「'+esc(groupName)+'」的成员</h3><div>'+cbs+'</div><div class="confirm-actions" style="margin-top:16px;"><button class="btn-outline cancel-btn">取消</button><button class="btn-primary confirm-btn">确定</button></div></div>';
+        document.body.appendChild(o);
+        function close() { o.remove(); resolve(); }
+        o.querySelector('.cancel-btn').addEventListener('click',close);
+        o.addEventListener('click',function(e){if(e.target===o) close();});
+        o.querySelector('.confirm-btn').addEventListener('click',function() {
+          var checked=o.querySelectorAll('input[type="checkbox"]:checked');
+          var indices=Array.from(checked).map(function(cb){return +cb.value;});
+          var g=state.groups.find(function(g){return g.name===groupName;});
+          if(g) {
+            state.groups.forEach(function(x){if(x.name!==groupName) x.members=x.members.filter(function(i){return indices.indexOf(i)===-1;});});
+            g.members=indices;
+          }
+          state.students.forEach(function(s){s.group='';});
+          state.groups.forEach(function(x){x.members.forEach(function(i){if(i<state.students.length) state.students[i].group=x.name;});});
+          close();
+        });
+      });
+    }
+    async function deleteGroup(idx) {
+      var g=state.groups[idx];
+      if(!(await confirm('确定要删除分组「'+g.name+'」吗？（不会删除学生）'))) return;
+      g.members.forEach(function(i){if(i<state.students.length) state.students[i].group='';});
+      state.groups.splice(idx,1);
+      saveStudents(); renderGroupList();
+      setStatus('分组「'+g.name+'」已删除');
+    }
+    function pickRandomGroup() {
+      if(state.groups.length===0) { toast('请先创建分组'); return; }
+      var g=state.groups[Math.floor(Math.random()*state.groups.length)];
+      var names=g.members.map(function(i){return state.students[i].name;}).join('、');
+      dom.groupresult.innerHTML='<div style="font-size:24px;color:var(--accent);animation:fadeInUp 0.5s ease;">🎯 '+esc(g.name)+'</div><div style="font-size:14px;color:var(--text-secondary);margin-top:8px;">'+esc(names)+'</div>';
+      g.members.forEach(function(i){if(state.pickedHistory.indexOf(i)===-1) state.pickedHistory.push(i);});
+      updateHistory();
+      setStatus('抽取分组：'+g.name);
+    }
+
+    // ============ Picker core ============
+    function getAvailable() {
+      if(state.students.length===0) return [];
+      var av=state.students.map(function(_,i){return i;});
+      if(!state.settings.allowRepeat) {
+        av=av.filter(function(i){return state.pickedHistory.indexOf(i)===-1;});
+        if(av.length===0) return null;
+      }
+      return av;
+    }
+    function weightedPick(indices) {
+      var weights=indices.map(function(i){return state.students[i].weight;});
+      var total=weights.reduce(function(a,b){return a+b;},0);
+      var r=Math.random()*total;
+      for(var j=0;j<indices.length;j++) { r-=weights[j]; if(r<=0) return indices[j]; }
+      return indices[indices.length-1];
+    }
+    function startRolling() {
+      if(state.isRolling) return;
+      initAudio();
+      var av=getAvailable();
+      if(av===null) { toast('所有学生都已点过，请重置本轮记录'); return; }
+      if(av.length===0) { toast('名单为空，请先添加学生'); return; }
+      state.isRolling=true;
+      dom.btnstart.disabled=true; dom.btnstop.disabled=false;
+      dom.namedisplay.classList.remove('selected');
+      document.getElementById('rolling-name').classList.add('rolling');
+      setStatus('正在点名中...');
+      function tick() {
+        if(!state.isRolling) return;
+        var pf=getAvailable();
+        if(pf&&pf.length>0) { state.currentIndex=pf[Math.floor(Math.random()*pf.length)]; document.getElementById('rolling-name').textContent=state.students[state.currentIndex].name; }
+        playTick();
+        state.rollingTimer=setTimeout(tick,state.settings.speed);
+      }
+      tick();
+    }
+    function stopRolling() {
+      if(!state.isRolling) return;
+      clearTimeout(state.rollingTimer);
+      slowDownStop();
+    }
+    function slowDownStop() {
+      var rn=document.getElementById('rolling-name');
+      rn.classList.remove('rolling'); rn.classList.add('slowing');
+      var delay=state.settings.speed, steps=4, cnt=0;
+      function step() {
+        if(cnt>=steps) { finalizePick(); return; }
+        var av=getAvailable();
+        if(av&&av.length>0) { state.currentIndex=av[Math.floor(Math.random()*av.length)]; rn.textContent=state.students[state.currentIndex].name; }
+        playTick(); cnt++; delay*=1.6; setTimeout(step,delay);
+      }
+      step();
+    }
+    function finalizePick() {
+      var rn=document.getElementById('rolling-name');
+      rn.classList.remove('slowing');
+      var av=getAvailable();
+      if(!av||av.length===0) { state.isRolling=false; dom.btnstart.disabled=false; dom.btnstop.disabled=true; setStatus('就绪'); return; }
+      state.currentIndex=weightedPick(av);
+      rn.textContent=state.students[state.currentIndex].name;
+      dom.namedisplay.classList.add('selected');
+      state.pickedHistory.push(state.currentIndex);
+      updateHistory();
+      playDing();
+      state.isRolling=false;
+      dom.btnstart.disabled=false; dom.btnstop.disabled=true;
+      setStatus('🎉 选中：'+state.students[state.currentIndex].name);
+    }
+    function resetHistory() {
+      state.pickedHistory=[]; updateHistory();
+      dom.namedisplay.classList.remove('selected');
+      document.getElementById('rolling-name').textContent='准备点名';
+      setStatus('本轮记录已重置'); toast('已重置，所有学生可重新被抽取');
+    }
+
+    // ============ Settings change ============
+    function onSpeed(v) { state.settings.speed=+v; dom.speedvalue.textContent=v+'ms'; saveSettings(); }
+    function onRepeat(c) { state.settings.allowRepeat=c; saveSettings(); }
+    function onFontSize(v) { state.settings.fontSize=+v; dom.fontsizevalue.textContent=v+'px'; applyFontSize(); saveSettings(); }
+    function onSound(c) { state.settings.soundEnabled=c; saveSettings(); }
+
+    // ============ Fullscreen ============
+    function toggleFullscreen() {
+      if(!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(function(){});
+      } else { document.exitFullscreen(); }
+    }
+
+    // ============ Modal ============
+    function openModal(id) { var m=document.getElementById(id); if(m) m.style.display='flex'; }
+    function closeModal(id) { var m=document.getElementById(id); if(m) m.style.display='none'; }
+    function closeAllModals() { document.querySelectorAll('.modal-overlay').forEach(function(m){ m.style.display='none'; }); }
+
+    // ============ PWA install ============
+    var deferredPrompt;
+    window.addEventListener('beforeinstallprompt',function(e) {
+      e.preventDefault(); deferredPrompt=e;
+      var banner=document.getElementById('install-banner');
+      banner.style.display='block';
+      banner.addEventListener('click',function(){
+        banner.style.display='none';
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function(r) { deferredPrompt=null; });
+      });
+    });
+    window.addEventListener('appinstalled',function() {
+      document.getElementById('install-banner').style.display='none';
+      deferredPrompt=null;
+    });
+
+    // ============ Events ============
+    function bindEvents() {
+      dom.btnstart.addEventListener('click',startRolling);
+      dom.btnstop.addEventListener('click',stopRolling);
+      dom.btnreset.addEventListener('click',resetHistory);
+
+      document.addEventListener('keydown',function(e) {
+        if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT') {
+          if(e.key==='Escape'&&state.isRolling) stopRolling();
+          return;
+        }
+        if(e.key===' ') { e.preventDefault(); state.isRolling?stopRolling():startRolling(); }
+        else if(e.key==='Escape') { if(state.isRolling) stopRolling(); else closeAllModals(); }
+      });
+
+      dom.btntheme.addEventListener('click',toggleTheme);
+      dom.btnfullscreen.addEventListener('click',toggleFullscreen);
+
+      dom.btnadd.addEventListener('click',function(){ addStudent(dom.inputadd.value); });
+      dom.inputadd.addEventListener('keydown',function(e){ if(e.key==='Enter') addStudent(dom.inputadd.value); });
+      dom.btnimport.addEventListener('click',importTxt);
+      dom.btnexport.addEventListener('click',exportTxt);
+
+      dom.btnaddgroup.addEventListener('click',addGroup);
+      dom.inputgroupname.addEventListener('keydown',function(e){ if(e.key==='Enter') addGroup(); });
+      dom.btnpickgroup.addEventListener('click',pickRandomGroup);
+
+      dom.settingspeed.addEventListener('input',function(e){ onSpeed(e.target.value); });
+      dom.settingrepeat.addEventListener('change',function(e){ onRepeat(e.target.checked); });
+      dom.settingfontsize.addEventListener('input',function(e){ onFontSize(e.target.value); });
+      dom.settingsound.addEventListener('change',function(e){ onSound(e.target.checked); });
+
+      dom.btnopenlist.addEventListener('click',function(){ openModal('modal-list'); });
+      dom.btnopengroup.addEventListener('click',function(){ openModal('modal-group'); });
+      dom.btnopensettings.addEventListener('click',function(){ openModal('modal-settings'); });
+
+      document.querySelectorAll('.btn-close').forEach(function(b) {
+        b.addEventListener('click',function(){ closeModal(b.dataset.close); });
+      });
+      document.querySelectorAll('.modal-overlay').forEach(function(o) {
+        o.addEventListener('click',function(e){ if(e.target===o) o.style.display='none'; });
+      });
+    }
+
+    // ============ Init ============
+    function init() {
+      var ss=loadSettings(); if(ss) Object.assign(state.settings,ss);
+      state.theme=loadTheme(); applyTheme();
+      state.students=loadStudents();
+      rebuildGroups(); syncSettingsUI();
+      renderStudentList(); renderGroupList(); updateCount(); updateHistory();
+      bindEvents();
+      setStatus('就绪 - 可安装到手机桌面');
+
+      // Register service worker
+      if('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(function(){});
+      }
+    }
+
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
+    else init();
+  })();
+  </script>
+</body>
+</html>

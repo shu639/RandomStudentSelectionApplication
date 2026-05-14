@@ -1,0 +1,25 @@
+{
+  "name": "靳老师专属 - 课堂点名",
+  "short_name": "课堂点名",
+  "description": "课堂随机点名软件，支持加权随机、分组管理、名单导入导出",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f0f1a",
+  "theme_color": "#6c5ce7",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "lang": "zh-CN"
+}

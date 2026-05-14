@@ -1,0 +1,20 @@
+{
+  "name": "dianming-mobile",
+  "version": "1.0.0",
+  "description": "靳老师专属 - 课堂随机点名手机版",
+  "main": "index.html",
+  "scripts": {
+    "serve": "node serve.js",
+    "cap:init": "npx cap init '靳老师专属' 'com.classroom.random-picker' --web-dir=.",
+    "cap:sync": "npx cap sync",
+    "cap:open": "npx cap open android",
+    "cap:build": "npx cap sync && cd android && gradlew assembleDebug"
+  },
+  "author": "Teacher",
+  "license": "MIT",
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}
