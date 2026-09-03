@@ -539,8 +539,60 @@
         var raw = localStorage.getItem('picker_students');
         if (raw) { var d=JSON.parse(raw); if (Array.isArray(d)&&d.length>0) return d; }
       } catch(e) {}
-      var def=[];
-      for (var i=1;i<=30;i++) def.push({name:'学生'+('0'+i).slice(-2),weight:1,group:''});
+      var def=[
+        {name:'陈天雨',weight:1,group:''},
+        {name:'陈子轩',weight:1,group:''},
+        {name:'董泽宇',weight:1,group:''},
+        {name:'凡荣',weight:1,group:''},
+        {name:'樊怡宁',weight:1,group:''},
+        {name:'冯磊',weight:1,group:''},
+        {name:'冯彤',weight:1,group:''},
+        {name:'高超',weight:1,group:''},
+        {name:'葛艺菲',weight:1,group:''},
+        {name:'胡伟',weight:1,group:''},
+        {name:'胡阳泽',weight:1,group:''},
+        {name:'匡檬',weight:1,group:''},
+        {name:'李波',weight:1,group:''},
+        {name:'李晨涵',weight:1,group:''},
+        {name:'李佳萌',weight:1,group:''},
+        {name:'李轶林',weight:1,group:''},
+        {name:'梁爽',weight:1,group:''},
+        {name:'刘君',weight:1,group:''},
+        {name:'刘梦洁',weight:1,group:''},
+        {name:'刘文希',weight:1,group:''},
+        {name:'刘湘滢',weight:1,group:''},
+        {name:'刘宜轩',weight:1,group:''},
+        {name:'陆牛样',weight:1,group:''},
+        {name:'罗志武',weight:1,group:''},
+        {name:'孟雨曦',weight:1,group:''},
+        {name:'闵心怡',weight:1,group:''},
+        {name:'宋阳',weight:1,group:''},
+        {name:'汪源泉',weight:1,group:''},
+        {name:'王绍兴',weight:1,group:''},
+        {name:'王硕',weight:1,group:''},
+        {name:'王逸伟',weight:1,group:''},
+        {name:'王雨婷',weight:1,group:''},
+        {name:'魏金鑫',weight:1,group:''},
+        {name:'吴诗然',weight:1,group:''},
+        {name:'吴硕',weight:1,group:''},
+        {name:'武梦雨',weight:1,group:''},
+        {name:'徐嘉翔',weight:1,group:''},
+        {name:'徐俊希',weight:1,group:''},
+        {name:'徐郡秋',weight:1,group:''},
+        {name:'徐磊',weight:1,group:''},
+        {name:'徐睿泽',weight:1,group:''},
+        {name:'徐熙泽',weight:1,group:''},
+        {name:'徐亚东',weight:1,group:''},
+        {name:'徐子杰',weight:1,group:''},
+        {name:'许乐',weight:1,group:''},
+        {name:'于烨',weight:1,group:''},
+        {name:'余熠航',weight:1,group:''},
+        {name:'张成',weight:1,group:''},
+        {name:'周浩轩',weight:1,group:''},
+        {name:'周浩宇',weight:1,group:''},
+        {name:'朱旭尧',weight:1,group:''},
+        {name:'邹瀚哲',weight:1,group:''}
+      ];
       return def;
     }
     function saveStudents() { localStorage.setItem('picker_students',JSON.stringify(state.students)); }
