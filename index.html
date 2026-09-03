@@ -494,6 +494,7 @@
       groups: [],
       pickedHistory: [],
       isRolling: false,
+      isSlowing: false,
       rollingTimer: null,
       currentIndex: -1,
       settings: { speed:60, allowRepeat:false, fontSize:80, soundEnabled:true },
@@ -537,7 +538,7 @@
     function loadStudents() {
       try {
         var raw = localStorage.getItem('picker_students');
-        if (raw) { var d=JSON.parse(raw); if (Array.isArray(d)&&d.length>0) return d; }
+        if (raw) { var d=JSON.parse(raw); if (Array.isArray(d)) return d; }
       } catch(e) {}
       var def=[
         {name:'陈天雨',weight:1,group:''},
@@ -624,7 +625,7 @@
     function confirm(msg) {
       return new Promise(function(resolve) {
         var o=document.createElement('div'); o.className='modal-overlay'; o.style.zIndex='10001';
-        o.innerHTML='<div class="confirm-box"><p>'+msg+'</p><div class="confirm-actions"><button class="btn-outline cancel-btn">取消</button><button class="btn-danger confirm-btn">确定</button></div></div>';
+        o.innerHTML='<div class="confirm-box"><p>'+esc(msg)+'</p><div class="confirm-actions"><button class="btn-outline cancel-btn">取消</button><button class="btn-danger confirm-btn">确定</button></div></div>';
         document.body.appendChild(o);
         o.querySelector('.cancel-btn').addEventListener('click',function(){o.remove();resolve(false);});
         o.querySelector('.confirm-btn').addEventListener('click',function(){o.remove();resolve(true);});
@@ -782,12 +783,13 @@
         inp.click();
       }).then(function(names) {
         if(!names) return;
-        var added=0;
+        var added=0, skipped=0;
         names.forEach(function(n) {
+          if(n.length>20) { skipped++; return; }
           if(!state.students.some(function(s){return s.name===n;})) { state.students.push({name:n,weight:1,group:''}); added++; }
         });
         saveStudents(); rebuildGroups(); renderStudentList(); renderGroupList(); updateCount();
-        setStatus('导入完成，新增 '+added+' 名学生');
+        setStatus('导入完成，新增 '+added+' 名学生'+(skipped>0?'，跳过 '+skipped+' 个超长姓名':''));
         toast('成功导入 '+added+' 名学生');
       });
     }
@@ -807,7 +809,8 @@
       if(!name) { toast('请输入分组名称'); return; }
       if(state.groups.some(function(g){return g.name===name;})) { toast('该分组已存在'); return; }
       state.groups.push({name:name,members:[]});
-      await selectMembers(name);
+      var confirmed=await selectMembers(name);
+      if(!confirmed) { state.groups=state.groups.filter(function(g){return g.name!==name;}); toast('已取消创建分组'); return; }
       saveStudents(); renderGroupList();
       dom.inputgroupname.value='';
       setStatus('分组「'+name+'」已创建');
@@ -817,13 +820,13 @@
         var o=document.createElement('div'); o.className='modal-overlay';
         var cbs=state.students.map(function(s,i) {
           var inOther=s.group&&s.group!==groupName;
-          return '<label style="display:block;padding:10px 0;cursor:pointer;'+(inOther?'opacity:0.4':'')+'"><input type="checkbox" value="'+i+'"'+(s.group===groupName?' checked':'')+(inOther?' disabled':'')+'> '+esc(s.name)+(inOther?' (已在「'+s.group+'」中)':'')+'</label>';
+          return '<label style="display:block;padding:10px 0;cursor:pointer;'+(inOther?'opacity:0.4':'')+'"><input type="checkbox" value="'+i+'"'+(s.group===groupName?' checked':'')+(inOther?' disabled':'')+'> '+esc(s.name)+(inOther?' (已在「'+esc(s.group)+'」中)':'')+'</label>';
         }).join('');
         o.innerHTML='<div class="confirm-box" style="max-height:80vh;overflow-y:auto;width:440px;max-width:92vw;"><h3>选择「'+esc(groupName)+'」的成员</h3><div>'+cbs+'</div><div class="confirm-actions" style="margin-top:16px;"><button class="btn-outline cancel-btn">取消</button><button class="btn-primary confirm-btn">确定</button></div></div>';
         document.body.appendChild(o);
-        function close() { o.remove(); resolve(); }
-        o.querySelector('.cancel-btn').addEventListener('click',close);
-        o.addEventListener('click',function(e){if(e.target===o) close();});
+        function close(res) { o.remove(); resolve(res); }
+        o.querySelector('.cancel-btn').addEventListener('click',function(){close(false);});
+        o.addEventListener('click',function(e){if(e.target===o) close(false);});
         o.querySelector('.confirm-btn').addEventListener('click',function() {
           var checked=o.querySelectorAll('input[type="checkbox"]:checked');
           var indices=Array.from(checked).map(function(cb){return +cb.value;});
@@ -834,7 +837,7 @@
           }
           state.students.forEach(function(s){s.group='';});
           state.groups.forEach(function(x){x.members.forEach(function(i){if(i<state.students.length) state.students[i].group=x.name;});});
-          close();
+          close(true);
         });
       });
     }
@@ -894,7 +897,8 @@
       tick();
     }
     function stopRolling() {
-      if(!state.isRolling) return;
+      if(!state.isRolling||state.isSlowing) return;
+      state.isSlowing=true;
       clearTimeout(state.rollingTimer);
       slowDownStop();
     }
@@ -903,6 +907,7 @@
       rn.classList.remove('rolling'); rn.classList.add('slowing');
       var delay=state.settings.speed, steps=4, cnt=0;
       function step() {
+        if(!state.isSlowing) return;
         if(cnt>=steps) { finalizePick(); return; }
         var av=getAvailable();
         if(av&&av.length>0) { state.currentIndex=av[Math.floor(Math.random()*av.length)]; rn.textContent=state.students[state.currentIndex].name; }
@@ -913,6 +918,7 @@
     function finalizePick() {
       var rn=document.getElementById('rolling-name');
       rn.classList.remove('slowing');
+      state.isSlowing=false;
       var av=getAvailable();
       if(!av||av.length===0) { state.isRolling=false; dom.btnstart.disabled=false; dom.btnstop.disabled=true; setStatus('就绪'); return; }
       state.currentIndex=weightedPick(av);
@@ -926,6 +932,13 @@
       setStatus('🎉 选中：'+state.students[state.currentIndex].name);
     }
     function resetHistory() {
+      if(state.isRolling||state.isSlowing) {
+        clearTimeout(state.rollingTimer);
+        state.isRolling=false; state.isSlowing=false;
+        var rn=document.getElementById('rolling-name');
+        rn.classList.remove('rolling'); rn.classList.remove('slowing');
+        dom.btnstart.disabled=false; dom.btnstop.disabled=true;
+      }
       state.pickedHistory=[]; updateHistory();
       dom.namedisplay.classList.remove('selected');
       document.getElementById('rolling-name').textContent='准备点名';

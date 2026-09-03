@@ -18,7 +18,13 @@ const MIME = {
 };
 
 http.createServer((req, res) => {
-  let filePath = path.join(DIR, req.url === '/' ? 'index.html' : req.url.split('?')[0]);
+  let filePath = path.normalize(path.join(DIR, req.url === '/' ? 'index.html' : req.url.split('?')[0]));
+  // 防止目录穿越：确保解析后的路径仍在站点目录内
+  if (!filePath.startsWith(DIR + path.sep)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain' });
+    res.end('Forbidden');
+    return;
+  }
   fs.readFile(filePath, (err, data) => {
     if (err) {
       res.writeHead(404, { 'Content-Type': 'text/plain' });
