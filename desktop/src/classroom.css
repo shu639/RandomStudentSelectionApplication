@@ -54,7 +54,11 @@
 #countForm { text-align:center; }
 #countForm label { color:#d8e2fc; }
 .count-stepper { display:flex; align-items:center; justify-content:center; gap:1.15em; margin:1em 0; }
-.count-stepper button { border-radius:50%; width:2.1em; height:2.1em; padding:0; font-size:1.5em; }
+.count-stepper button {
+  border-radius:50%; width:2.1em; height:2.1em; padding:0; font-size:1.5em;
+  touch-action:none; -webkit-touch-callout:none;
+}
+.count-stepper button:enabled:active { color:var(--gold); border-color:var(--gold); background:#ffda921a; }
 #countInput { width:3.25em; padding:.23em .15em; text-align:center; font-size:2.6em;
   font-weight:700; color:var(--gold); font-variant-numeric:tabular-nums; border-radius:15px; }
 #countInput:focus { border-color:var(--gold); outline:none; box-shadow:0 0 0 3px #ffda921a; }

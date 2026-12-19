@@ -96,10 +96,59 @@ function editClassicCount() {
     else hint.textContent = `当前可抽 ${remaining} 人 · 全班 ${max} 人`;
   }
   input.oninput = sync;
+  const panel = $('#panel');
+  const holdDelay = 550;
+  const repeatDelay = 350;
+  let holding = false;
   for (const [id, step] of [['#countLess', -1], ['#countMore', 1]]) {
-    $(id).onclick = () => {
-      input.value = readCount() + step;
+    const button = $(id);
+    function changeOnce() {
+      const count = readCount();
+      if (!count || button.disabled) return;
+      input.value = count + step;
       sync();
+    }
+    // 鼠标、触屏按下时已调过一次，松手产生的 click 不再补一步。
+    button.onclick = event => {
+      if (event.detail === 0 && !holding) changeOnce(); // 键盘或辅助设备
+    };
+    button.oncontextmenu = event => event.preventDefault();
+    button.onpointerdown = event => {
+      if (holding || !event.isPrimary || event.button !== 0 || button.disabled) return;
+      const { pointerId } = event;
+      // 让浏览器在松手时自动释放捕获，避免拖出按钮再松手被当作点击弹窗外部。
+      button.setPointerCapture(pointerId);
+      holding = true;
+      const press = new AbortController();
+      const { signal } = press;
+      let timer;
+      function stop() {
+        clearTimeout(timer);
+        press.abort();
+        holding = false;
+      }
+      function tick(delay) {
+        if (!panel.open || !button.isConnected || button.disabled) return stop();
+        changeOnce();
+        if (button.disabled) return stop();
+        timer = setTimeout(() => tick(repeatDelay), delay);
+      }
+      for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        button.addEventListener(type, e => {
+          if (e.pointerId === pointerId) stop();
+        }, { signal });
+      }
+      button.addEventListener('pointermove', e => {
+        if (e.pointerId !== pointerId) return;
+        const rect = button.getBoundingClientRect();
+        if (e.clientX < rect.left || e.clientX > rect.right ||
+            e.clientY < rect.top || e.clientY > rect.bottom) stop();
+      }, { signal });
+      window.addEventListener('blur', stop, { signal });
+      document.addEventListener('visibilitychange', stop, { signal });
+      panel.addEventListener('close', stop, { signal });
+      input.addEventListener('input', stop, { signal });
+      tick(holdDelay);
     };
   }
   $('#cancel').onclick = closePanel;

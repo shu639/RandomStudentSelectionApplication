@@ -1,4 +1,5 @@
 """用 Python Playwright 和 Chrome 检查离线预览。仅在临时浏览器中使用虚构名单。"""
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -72,7 +73,38 @@ def check(page):
     expect(find("#customCount")).to_contain_text("5 人")
     expect(find("#total")).to_have_text("0 / 8")
     assert evaluate("!pending && !room.history.length")
+    check_count_hold(page)
     assert not errors, errors
+
+
+def check_count_hold(page):
+    page.locator("#customCount").click()
+    value = page.locator("#countInput")
+    value.fill("3")
+    page.locator("#countMore").click()
+    expect(value).to_have_value("4")
+    page.locator("#countLess").click()
+    expect(value).to_have_value("3")
+
+    # 使用虚拟时钟检查长按和松手，避免机器负载影响计时断言。
+    now = datetime.now(timezone.utc)
+    page.clock.install(time=now)
+    page.clock.pause_at(now + timedelta(seconds=5))
+    for button, start, step in [("#countMore", 3, 1), ("#countLess", 6, -1)]:
+        rect = page.locator(button).bounding_box()
+        page.mouse.move(rect["x"] + rect["width"]/2, rect["y"] + rect["height"]/2)
+        page.mouse.down()
+        page.clock.run_for(350)
+        assert int(value.input_value()) == start + step
+        page.clock.run_for(650)
+        assert int(value.input_value()) == start + 3*step
+        if step < 0:
+            page.mouse.move(10, 10)
+            page.clock.run_for(700)
+        page.mouse.up()
+        page.clock.run_for(800)
+        assert int(value.input_value()) == start + 3*step
+        assert page.locator("#panel").is_visible()
 
 
 if __name__ == "__main__":
