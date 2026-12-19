@@ -3,7 +3,9 @@
 </h1>
 
 <p align="center">
-  <strong><a href="https://github.com/shu639/RandomStudentSelectionApplication/raw/refs/heads/desktop-preview/desktop/%E9%A2%84%E8%A7%88%E5%8C%85/%E9%9D%B3%E8%80%81%E5%B8%88%E4%B8%93%E5%B1%9E.zip">下载离线预览 ZIP（约 14 MB）</a></strong>
+  <strong><a href="https://github.com/shu639/RandomStudentSelectionApplication/releases/latest/download/JinClassroom.exe">下载 Windows 版 EXE</a></strong>
+  · <a href="https://github.com/shu639/RandomStudentSelectionApplication/releases/latest">发布说明与压缩包</a>
+  · <a href="https://github.com/shu639/RandomStudentSelectionApplication/raw/refs/heads/desktop-preview/desktop/%E9%A2%84%E8%A7%88%E5%8C%85/%E9%9D%B3%E8%80%81%E5%B8%88%E4%B8%93%E5%B1%9E.zip">网页预览 ZIP</a>
   · <a href="#一节课的四次点名">看四种玩法</a>
   · <a href="desktop/试听/">试听音效</a>
   · <a href="#转盘如何选人">看抽取原理</a>
@@ -14,11 +16,11 @@
 
 ## 先用体验班试一次
 
-1. **解压整个 ZIP**，用 Edge 或 Chrome 打开 `src/index.html`。图片和声音都在包内，断网也能用。公开预览含 24 个虚构姓名，无需安装 Node.js。
+1. **选一种方式打开**。Windows x64 电脑可直接运行 `JinClassroom.exe`。也可以解压网页预览 ZIP，用 Edge 或 Chrome 打开 `src/index.html`。两种方式均可离线运行，首次在新环境使用时都有 24 个虚构姓名。
 2. **按两次 <kbd>空格</kbd>**，第一次开始滚动，第二次减速停下。按 <kbd>F11</kbd> 全屏，点「撤销」可撤回刚才整次点名。
 3. **换成自己的班级**。点左上角班名 →「新建班级」，再到「班级管理」→「批量导入」，粘贴 Excel 姓名列或读取 TXT。每行一人，遇到重名可加学号区分。
 
-> 预览版把名单和进度保存在本机当前浏览器。换电脑、移动文件夹或清理浏览器数据前，请先导出 TXT。**TXT 只含姓名**，分组、权重和点名记录不会随文件迁移。
+> 桌面版和网页预览分别在本机保存名单和进度。换电脑、移动文件夹或清理浏览器数据前，请先导出 TXT。**TXT 只含姓名**，分组、权重和点名记录不会随文件迁移。
 
 ## 一节课的四次点名
 
@@ -72,7 +74,7 @@
 
 ## 开发与测试
 
-[电脑版](desktop/) 的浏览器预览和 Electron 应用共用 [同一套界面](desktop/src/index.html)。浏览器可直接打开 `desktop/src/index.html`。Windows 便携版在单独的本机环境保存数据，公开 ZIP 仅提供网页预览。
+[电脑版](desktop/) 的浏览器预览和 Electron 应用共用 [同一套界面](desktop/src/index.html)。浏览器可直接打开 `desktop/src/index.html`。Windows 便携版和网页预览包可在页首分别下载。
 
 | 想了解什么 | 可以从这里读起 |
 | --- | --- |
