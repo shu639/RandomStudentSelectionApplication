@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="477" viewBox="0 0 1120 477" role="img" aria-labelledby="title description">
+  <title id="title">双人转盘的抽取流程与第一次转动的末段轨迹示例</title>
+  <desc id="description">24 人中 6 人已经回答。先从剩下的 18 人中随机选出 6 人，再按权重选出两位不同的回答者。以第 5 格为目标，转盘会在第 6 格暂停，然后向前滑过一条分界线并回弹。</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#102540"/><stop offset="1" stop-color="#0b142a"/></linearGradient>
+    <linearGradient id="trace"><stop stop-color="#77dff0"/><stop offset=".6" stop-color="#ffe4a4"/><stop offset="1" stop-color="#ffbd61"/></linearGradient>
+  </defs>
+  <rect width="1120" height="477" fill="url(#bg)" rx="18"/>
+  <g font-family="Segoe UI, Microsoft YaHei UI, Noto Sans CJK SC, sans-serif" fill="#f3f8ff">
+    <g transform="translate(146 0)" text-anchor="middle">
+      <text y="41" font-size="21" fill="#d3e3f9">可抽取</text>
+      <text y="92" font-size="42" font-weight="700" fill="#89def4">18 人</text>
+      <text y="127" font-size="19" fill="#b3c6e0">本轮已点 6 人</text>
+      <path d="M118 77h40m-11-10 11 10-11 10" stroke="#829fbe" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(422 0)" text-anchor="middle">
+      <text y="41" font-size="21" fill="#d3e3f9">等概率入围</text>
+      <text y="92" font-size="42" font-weight="700" fill="#89def4">6 人</text>
+      <text y="127" font-size="19" fill="#b3c6e0">洗牌后取前六位</text>
+      <path d="M118 77h40m-11-10 11 10-11 10" stroke="#829fbe" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(698 0)" text-anchor="middle">
+      <text y="41" font-size="21" fill="#d3e3f9">按权重选出</text>
+      <text y="92" font-size="42" font-weight="700" fill="#ffda90">2 人</text>
+      <text y="127" font-size="19" fill="#b3c6e0">同次抽取不放回</text>
+      <path d="M118 77h40m-11-10 11 10-11 10" stroke="#829fbe" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(974 0)" text-anchor="middle">
+      <text y="41" font-size="21" fill="#d3e3f9">揭晓后记入</text>
+      <text y="92" font-size="42" font-weight="700" fill="#ffda90">8 / 24</text>
+      <text y="127" font-size="19" fill="#b3c6e0">本轮新增两人</text>
+
+    </g>
+    <path d="M40 154h1040" stroke="#7797ba" stroke-opacity=".44"/>
+    <text x="48" y="199" font-size="23" font-weight="600">第一位同学揭晓前的最后 1.35 秒</text>
+    <text x="1068" y="199" text-anchor="end" font-size="18" fill="#a7c3e6">六个扇区 · 标准速度 · 转盘角度相对目标中心</text>
+    <rect x="70" y="220" width="972" height="115.5" fill="#f1b04a" opacity=".08"/>
+    <rect x="70" y="335.5" width="972" height="72" fill="#54bdea" opacity=".08"/>
+    <g fill="none" stroke="#829ec5" stroke-width="1">
+      <path d="M70 244h972M70 407.5h972" opacity=".5"/>
+      <path d="M70 335.5h972" stroke-dasharray="6 5"/>
+      <path d="M70 220v188 M430 220v188 M826 220v188 M1042 220v188" opacity=".52" stroke-dasharray="3 4"/>
+    </g>
+    <g font-size="18" text-anchor="end" fill="#b4c8e2">
+      <text x="60" y="251">0°</text><text x="60" y="342">−30°</text>
+    </g>
+    <g font-size="21" font-weight="600">
+      <text x="92" y="286" fill="#ffda90">第 5 格 · 顾小满</text>
+      <text x="92" y="369" fill="#8ae2f4">第 6 格 · 沈晓晴</text>
+    </g>
+    <!-- wheelMotion(6, 4, () =&gt; 0.5), sampled at 10 ms from holdStart to duration -->
+    <polyline points="70.0,386.7 77.2,386.7 84.4,386.7 91.6,386.7 98.8,386.7 106.0,386.7 113.2,386.7 120.4,386.7 127.6,386.7 134.8,386.7 142.0,386.7 149.2,386.7 156.4,386.7 163.6,386.7 170.8,386.7 178.0,386.7 185.2,386.7 192.4,386.7 199.6,386.7 206.8,386.7 214.0,386.7 221.2,386.7 228.4,386.7 235.6,386.7 242.8,386.7 250.0,386.7 257.2,386.7 264.4,386.7 271.6,386.7 278.8,386.7 286.0,386.7 293.2,386.7 300.4,386.7 307.6,386.7 314.8,386.7 322.0,386.7 329.2,386.7 336.4,386.7 343.6,386.7 350.8,386.7 358.0,386.7 365.2,386.7 372.4,386.7 379.6,386.7 386.8,386.7 394.0,386.7 401.2,386.7 408.4,386.7 415.6,386.7 422.8,386.7 430.0,386.7 437.2,386.6 444.4,386.2 451.6,385.5 458.8,384.6 466.0,383.4 473.2,382.0 480.4,380.4 487.6,378.6 494.8,376.5 502.0,374.3 509.2,371.9 516.4,369.3 523.6,366.6 530.8,363.7 538.0,360.7 545.2,357.5 552.4,354.3 559.6,350.9 566.8,347.4 574.0,343.8 581.2,340.2 588.4,336.5 595.6,332.7 602.8,328.9 610.0,325.1 617.2,321.2 624.4,317.3 631.6,313.4 638.8,309.5 646.0,305.7 653.2,301.8 660.4,298.0 667.6,294.2 674.8,290.5 682.0,286.9 689.2,283.3 696.4,279.9 703.6,276.5 710.8,273.2 718.0,270.1 725.2,267.0 732.4,264.2 739.6,261.4 746.8,258.8 754.0,256.4 761.2,254.2 768.4,252.2 775.6,250.3 782.8,248.7 790.0,247.3 797.2,246.2 804.4,245.2 811.6,244.6 818.8,244.1 826.0,244.0 833.2,241.6 840.4,239.7 847.6,238.2 854.8,237.2 862.0,236.7 869.2,236.6 876.4,236.9 883.6,237.5 890.8,238.3 898.0,239.3 905.2,240.4 912.4,241.4 919.6,242.4 926.8,243.3 934.0,244.0 941.2,244.6 948.4,244.9 955.6,245.1 962.8,245.2 970.0,245.2 977.2,245.0 984.4,244.9 991.6,244.7 998.8,244.5 1006.0,244.3 1013.2,244.2 1020.4,244.1 1027.6,244.0 1034.8,244.0 1042.0,244.0" fill="none" stroke="url(#trace)" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#12223a" stroke-width="3.5">
+      <circle cx="70.00" cy="386.74" r="6.5" stroke="#91e6f2"/>
+      <circle cx="430.00" cy="386.74" r="6.5" stroke="#91e6f2"/>
+      <circle cx="590.56" cy="335.37" r="6.5" stroke="#ffda90"/>
+      <circle cx="826.00" cy="244.00" r="6.5" stroke="#ffda90"/>
+      <circle cx="1042.00" cy="244.00" r="6.5" stroke="#ffda90"/>
+    </g>
+    <g font-size="19" fill="#d3e3f9">
+      <text x="615" y="363">越过分界线</text>
+      <text x="70" y="447">1.90 s　假停</text>
+      <text x="430" y="447" text-anchor="middle">2.40 s　滑动</text>
+      <text x="826" y="447" text-anchor="middle">2.95 s　回弹</text>
+      <text x="1042" y="447" text-anchor="end">3.25 s　落定</text>
+    </g>
+  </g>
+</svg>
