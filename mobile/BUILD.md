@@ -12,7 +12,7 @@
 
 ### 2. 构建 APK
 ```bash
-cd dianming/mobile
+cd mobile
 npm install
 npx cap sync android
 npx cap open android     # 在 Android Studio 中打开
@@ -26,10 +26,10 @@ APK 输出路径：`android/app/build/outputs/apk/debug/app-debug.apk`
 ## 方式二：GitHub Actions 自动构建（推荐）
 
 1. 将整个项目推送到 GitHub 仓库
-2. 推送后自动触发构建
+2. 合并到 main 的变更涉及 mobile/ 或 APK 工作流时自动构建
 3. 在 GitHub 仓库的 Actions 页面下载 APK 产物
 
-工作流文件：`.github/workflows/build-apk.yml`
+工作流文件在仓库根目录的 [build-apk.yml](../.github/workflows/build-apk.yml)。
 
 ---
 
