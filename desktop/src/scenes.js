@@ -203,12 +203,24 @@ function showWheel(candidates, roundIndex, pool) {
     if (roundIndex) rows[i].lastChild.textContent = label.textContent = candidates[i].name;
   }
 
+  const pointer = $('.rim > i');
+  const motion = wheelMotion(count, target);
   let active = -1;
-  function position(degrees) {
-    dial.style.setProperty('--turn', degrees + 'deg');
-    const index = (count - Math.round(degrees / step) % count) % count;
+  function position(angle, stage) {
+    dial.style.setProperty('--turn', angle + 'deg');
+    const index = motion.indexAt(angle);
     if (active === index) return;
-    if (active >= 0) sound.tick();
+    if (active >= 0) {
+      const last = stage === 'slide' || stage === 'settle';
+      sound.tick(0, last);
+      pointer.getAnimations().forEach(animation => animation.cancel());
+      pointer.animate([
+        { transform:'rotate(0deg)' },
+        { transform:last ? 'rotate(-18deg)' : 'rotate(-10deg)', offset:.22 },
+        { transform:'rotate(3deg)', offset:.7 },
+        { transform:'rotate(0deg)' }
+      ], {duration:(last ? 180 : 95)*settings.speed, easing:'ease-out'});
+    }
     rows[active]?.classList.remove('current');
     active = index;
     rows[index].classList.add('current');
@@ -216,36 +228,47 @@ function showWheel(candidates, roundIndex, pool) {
 
   function startSpin() {
     pending.phase = 'spin';
-    const finish = (roundIndex ? 2 : 3) * 360 - target * step;
-    const duration = (roundIndex ? 1800 : 2260) * settings.speed;
-    sound.spin();
+    pending.spinStage = 'start';
+    position(0,'start');
+    sound.spin(0, settings.speed);
     const start = performance.now();
     function spin(now) {
-      const t = Math.min(1, Math.max(0, (now - start) / duration));
-      const progress = Math.min(1, t / .94);
-      const eased = 1 - (1 - progress * progress) ** 3;
-      const bounce = t < .82 ? 0 : 6 * Math.sin((t - .82) / .18 * Math.PI);
-      position(finish * eased + bounce);
-      if (t < 1) {
+      const ms = Math.max(0, (now - start) / settings.speed);
+      const {angle,stage} = motion.at(ms);
+      pending.spinStage = stage;
+      position(angle,stage);
+      if (stage === 'settle') labels[target].classList.add('winner');
+      if (ms < motion.duration) {
         pending.frame = requestAnimationFrame(spin);
         return;
       }
-      position(finish);
-      labels[target].classList.add('winner');
-      sound.land();
-      afterStep((pair && !roundIndex ? 480 : 270) * settings.speed, () => {
-        if (!pair || roundIndex) return reveal();
+      if (!pair || roundIndex) return reveal();
+      afterStep(280 * settings.speed, () => {
         const rest = candidates.filter((_,i) => i !== target);
         if (rest.length > 1) return showWheel(rest,1);
-        $('.candidates h3').textContent = '最后一位搭档 B';
-        position((1-target) * step);
-        labels[1-target].classList.add('winner');
-        afterStep(600 * settings.speed, reveal);
+        // 两人同抽，A 落定后仅余一人。顺势转半圈展示 B，无需重抽。
+        $('.candidates h3').textContent = '搭档 B · 100% 命中';
+        $('.candidates p').textContent = '最后一位搭档';
+        pending.spinStage = 'partner';
+        const from = performance.now();
+        function partner(time) {
+          const u = Math.min(1, Math.max(0,(time-from)/(550*settings.speed)));
+          position(motion.finish + step*u*u*(3-2*u), 'partner');
+          if (u < 1) pending.frame = requestAnimationFrame(partner);
+          else {
+            labels[1-target].classList.add('winner');
+            afterStep(330 * settings.speed, reveal);
+          }
+        }
+        pending.frame = requestAnimationFrame(partner);
       });
     }
     pending.frame = requestAnimationFrame(spin);
   }
-  if (roundIndex) return afterStep(500 * settings.speed,startSpin);
+  if (roundIndex) {
+    pending.spinStage = 'wait';
+    return afterStep(500 * settings.speed,startSpin);
+  }
 
   // 行号与扇区一一对应。飞入的只是文字副本，跳过后不会再触发回调或写入记录。
   pending.phase = 'qualify';

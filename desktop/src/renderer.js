@@ -150,7 +150,7 @@ function enterStage(index = null) {
   cancelPending();
   fixedScene = index;
   revealTime = -Infinity;
-  document.title = index === 'classic' ? '靳老师专属 · 课堂点名 2.3' : '英语课堂';
+  document.title = index === 'classic' ? '靳老师专属 · 课堂点名 2.3.1' : '英语课堂';
   refresh();
   if (index !== 'classic') beginDraw();
 }
@@ -206,7 +206,8 @@ function rollClassic(pool) {
       label.style.setProperty('--max', nameWidth(name,mode===2));
       label.textContent = name;
     });
-    if (!pending.stopping) afterStep(83,pending.roll);
+    sound.classicTick();
+    if (!pending.stopping) afterStep(classicTiming.interval, pending.roll);
   };
   pending.roll();
 }
@@ -217,7 +218,7 @@ function stopClassic() {
   pending.result.ids = choose(pending.pool,mode);
   if (settings.lite) return reveal();
   updateControls();
-  const delays = [90,125,175,240];
+  const delays = [...classicTiming.braking];
   function slowDown() {
     if (!delays.length) return reveal();
     pending.roll();
