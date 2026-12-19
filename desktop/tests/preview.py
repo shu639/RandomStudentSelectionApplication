@@ -107,9 +107,56 @@ def check(page):
     assert controls_layout(page) == interactive
     find("#undo").click()
     expect(find("#total")).to_have_text("0 / 8")
+    check_wheel_start(page)
     find('[data-mode="classic"]').click()
     check_count_hold(page)
     assert not errors, errors
+
+
+def check_wheel_start(page):
+    find = page.locator
+    key = page.keyboard.press
+
+    def expect_ready():
+        expect(find("#stage.ready .wheel-cover")).to_be_visible()
+        expect(find("#draw")).to_have_text("开始点名")
+        expect(find("#manage")).to_be_enabled()
+        expect(find(".candidates")).to_have_count(0)
+        assert page.evaluate("!pending && !visible && !room.history.length")
+
+    find('[data-mode="wheel"]').dblclick()
+    expect_ready()
+    find('[data-count="1"]').click()
+    find('[data-count="2"]').click()
+    expect_ready()
+    find("#draw").click()
+    expect(find(".candidates div")).to_have_count(6)
+    assert page.evaluate("pending.result.ids.length === 2 && !room.history.length")
+    key("Space")
+    expect(find("#total")).to_have_text("2 / 8")
+    find("#undo").click()
+    expect_ready()
+
+    find("#sceneMenu").click()
+    find('.poster[data-scene="wheel"]').click()
+    expect_ready()
+    find('[data-count="1"]').click()
+    key("Space")
+    expect(find(".candidates")).to_be_visible()
+    key("Escape")
+    expect(find("#total")).to_have_text("0 / 8")
+
+    # 首次随机到转盘时，待机不应消耗本次轮换。
+    page.evaluate("rotation = ['gift', 'cards', 'wheel']")
+    find("#sceneMenu").click()
+    find("#random").click()
+    expect_ready()
+    assert page.evaluate("rotation.length === 3")
+    find(".idle-prop").click()
+    assert page.evaluate("pending.result.scene === 'wheel' && rotation.length === 2")
+    key("Space")
+    expect(find("#total")).to_have_text("1 / 8")
+    find("#undo").click()
 
 
 def check_count_hold(page):

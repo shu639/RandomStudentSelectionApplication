@@ -37,13 +37,19 @@ function shuffle(items) {
 
 let rotation = [];
 let lastScene;
-function nextScene(fixed) {
-  if (fixed) return fixed;
+// 进入随机模式时只看下一幕，点名开始后才消耗这次轮换。
+function peekRotation() {
   if (!rotation.length) {
     rotation = shuffle(Object.keys(scenes));
     if (rotation.at(-1) === lastScene) rotation.unshift(rotation.pop());
   }
-  lastScene = rotation.pop();
+  return rotation.at(-1);
+}
+
+function nextScene(fixed) {
+  if (fixed) return fixed;
+  lastScene = peekRotation();
+  rotation.pop();
   return lastScene;
 }
 

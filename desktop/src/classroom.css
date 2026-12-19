@@ -121,6 +121,7 @@ body > #toast { bottom:2.5vh; max-width:55vw; text-align:center; }
 #stage .person { padding-block:1.6vh; }
 .idle-prop { position:relative; width:min(46vh,50vw); aspect-ratio:1; container-type:size; }
 .idle-prop .fan,.idle-prop .wheel-cover { top:50%; }
+.idle-prop .wheel-cover { height:96cqh; }
 .idle-prop svg { width:12vh; height:12vh; }
 .idle-prop:enabled:hover { background:transparent; scale:1.035; }
 #stage .deck.settled { margin-top:0; }
