@@ -13,7 +13,7 @@
 
 ## Windows 便携版
 
-已拿到单文件版的老师可直接双击 `靳老师专属.exe`，首次启动请稍等几秒。浏览器预览和便携版分别保存名单与进度。切换时可通过「班级管理」导出姓名 TXT，在另一端新建班级后导入。TXT 只包含姓名。
+在 [GitHub Releases](https://github.com/shu639/RandomStudentSelectionApplication/releases/latest) 下载 `JinClassroom.exe` 后直接运行，或下载 `JinClassroom.zip`，解压后双击 `靳老师专属.exe`。首次启动请稍等几秒。浏览器预览和便携版分别保存名单与进度。切换时可通过「班级管理」导出姓名 TXT，在另一端新建班级后导入。TXT 只包含姓名。
 
 从源码构建时，请在装有 Node.js 和 npm 的 Windows x64 电脑上进入 `desktop/`，执行以下命令。首次安装依赖和下载构建工具需要联网。
 
