@@ -1,6 +1,6 @@
 {
   "name": "class-random-picker",
-  "version": "2.3.0-preview.1",
+  "version": "2.3.1-preview.1",
   "description": "靳老师专属 - 课堂随机点名软件",
   "main": "main.js",
   "scripts": {
