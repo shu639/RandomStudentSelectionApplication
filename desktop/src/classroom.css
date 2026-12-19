@@ -4,7 +4,7 @@
   display: flex; align-items: center; gap: .55em; font: 650 1.22rem "Microsoft YaHei UI", sans-serif;
   letter-spacing:.055em; margin:0 1.45vw 0 0; padding:0; background:none; color:inherit; filter:none;
 }
-#brand i { color:var(--gold); transform:rotate(-6deg); }
+#brand img { display:block; width:1.82em; height:1.82em; }
 #theme { padding:.58em; font-size:1.12rem; }
 #tabs {
   position: absolute; left: 50%; top:var(--bar); transform: translateX(-50%); z-index:4;
@@ -47,6 +47,43 @@
 #stage #controls { bottom:10.3vh; gap:1.35vh; }
 #stage #performance,#stage #outcome { inset:17.9vh 0 23vh; }
 #stage[data-scene=classic] #controls { bottom:14.6vh; gap:2.15vh; }
+#customCount { gap:.35em; min-width:8.25em; }
+#customCount svg { width:1em; height:1em; }
+#mode { display:flex; justify-self:center; }
+#panel:has(#countForm) { width:min(92vw,26rem); }
+#countForm { text-align:center; }
+#countForm label { color:#d8e2fc; }
+.count-stepper { display:flex; align-items:center; justify-content:center; gap:1.15em; margin:1em 0; }
+.count-stepper button {
+  border-radius:50%; width:2.1em; height:2.1em; padding:0; font-size:1.5em;
+  touch-action:none; -webkit-touch-callout:none;
+}
+.count-stepper button:enabled:active { color:var(--gold); border-color:var(--gold); background:#ffda921a; }
+#countInput { width:3.25em; padding:.23em .15em; text-align:center; font-size:2.6em;
+  font-weight:700; color:var(--gold); font-variant-numeric:tabular-nums; border-radius:15px; }
+#countInput:focus { border-color:var(--gold); outline:none; box-shadow:0 0 0 3px #ffda921a; }
+#countHint { color:#b4c5e7; font-size:.94em; }
+#countHint.warning { color:#ffcc90; }
+#countForm .row { margin-top:1.45em; gap:.8em; }
+#countForm .row button { flex:1; }
+#stage[data-scene=classic] :is(#performance,#outcome):has(.classic-grid) { inset:20vh 0 30vh; }
+.classic-grid {
+  --gap:min(1.5vmin,calc(10vh / var(--rows)));
+  display:flex; flex-wrap:wrap; align-content:center; justify-content:center; gap:var(--gap);
+  width:min(90vw,calc(48vh * var(--cols))); height:45vh;
+}
+#stage .classic-grid .person {
+  container-type:size; grid-template-columns:100%; min-width:0; padding:0;
+  width:calc((100% + var(--gap)) / var(--cols) - var(--gap) - .1px);
+  height:min(21vh,calc((100% + var(--gap)) / var(--rows) - var(--gap)));
+  border:1px solid #b0d4ff3b; border-radius:min(2.2vh,1.35vw);
+  background:linear-gradient(150deg,#b1dbff18,#6892ef0c); box-shadow:inset 0 1px #ffffff0d;
+}
+.classic-grid .person strong {
+  width:96%; font-size:min(calc(60cqh * var(--name-scale) / var(--lines)),calc(86cqw / var(--units)));
+  line-height:1.2; letter-spacing:.01em; word-break:break-all; text-wrap:balance;
+}
+.light #stage .classic-grid .person { border-color:#38609938; background:#ffffff80; }
 [data-scene=classic] .person strong { color:inherit; }
 [data-scene=classic].rolling .person { scale:.94; }
 [data-scene=classic].revealed .person { animation:focusName .5s cubic-bezier(.2,1.44,.34,1); }
@@ -57,11 +94,13 @@
 }
 #progress:disabled { opacity:.75; }
 #progress:active { transform:none; }
+body > #toast { bottom:2.5vh; max-width:55vw; text-align:center; }
 #progress span:first-child { display:flex; gap:.55em; align-items:center; }
 #total { font-size:1.15em; color:var(--gold); letter-spacing:.05em; }
 #progress i { rotate:-90deg; }
-#draw { min-height:2.8em; }
-#draw:disabled { cursor:default; }
+#draw,#autoFlip { min-height:2.8em; }
+#draw:disabled,#autoFlip:disabled { cursor:default; }
+#autoFlip:disabled { opacity:.76; }
 [data-scene=classic] #draw::after { animation:none; }
 [data-scene=classic].rolling #draw svg { fill:currentColor; }
 #stage .rim { --size:min(49vh,45vw); }
@@ -91,7 +130,7 @@
 .light .topbar button,.light #performance,.light #outcome,.light .person strong { text-shadow:none; }
 .light .classic-title h2 { color:#12315d; }
 .light .classic-title p,.light #students,.light #shortcut { color:#455f85; }
-.light .topbar i,.light #brand i,.light .overline,.light #total,.light .person span { color:#85510a; }
+.light .topbar i,.light .overline,.light #total,.light .person span { color:#85510a; }
 .light .overline b::after,.light #orbit i { background:#c48529; }
 .light #orbit { color:#3465bb50; }
 .light .topbar .divider { background:#28457040; }
@@ -118,16 +157,25 @@
   #stage #performance,#stage #outcome { inset:20vh 0 24vh; }
   #stage .deck { --card-width:min(23vw,23vh); }
   #stage .unbox { scale:.85; }
-  #draw { font-size:17px; }
+  #draw,#autoFlip { font-size:17px; }
   #brand { font-size:1rem; }
   .options { gap:1.65vw; }
+}
+@media (max-width:1100px) {
+  #mode button { padding-inline:.6em; }
+  #mode [data-count] { min-width:0; }
+  #customCount { min-width:7.75em; }
+  #stage[data-scene=classic] .options { gap:1.35vw; }
+}
+@media (max-width:900px) {
+  #mode [data-count] svg { display:none; }
 }
 @media(max-width:760px) {
   #progress { min-height:34px; right:1.3vw; bottom:1.2vh; padding:.4em; }
   #progress span:first-child { display:none; }
   :root { font-size:13px; --pad:1.8vw; }
   #tabs button { padding-inline:.66em; }
-  #tabs button[data-mode] svg,#brand i,#students,.topbar button[data-icon] svg:not(:only-child),.options button:not(.primary) svg { display:none; }
+  #tabs button[data-mode] svg,#brand img,#students,.topbar button[data-icon] svg:not(:only-child),.options button:not(.primary) svg { display:none; }
   .options { gap:1vw; }
   .options button:not(.primary) { padding-inline:.38em; }
 }

@@ -43,7 +43,7 @@ async function loadClassroom() {
   } catch (error) {
     console.error(error);
     storageAvailable = false;
-    showPanel('无法加载课堂数据', '<p>请检查本地存储权限和名单文件后重新打开预览。</p>');
+    showPanel('无法加载课堂数据', '<p>请检查本地存储权限和名单文件后重新打开软件。</p>');
     throw error;
   }
 }
@@ -74,7 +74,7 @@ function available() {
   return room.students.filter(student => !blocked.has(student.id));
 }
 
-// 每个角色独立加权，双人对话在本次抽取内始终不放回。
+// 按权重逐个抽取，同一次点名始终不放回。
 function choose(pool, count) {
   const result = [];
   const candidates = [...pool];
@@ -133,6 +133,7 @@ function showClasses() {
       <button class="danger" data-remove="${index}" ${library.rooms.length === 1 ? 'disabled' : ''}>删除</button></div>`).join('');
   }
   function switchTo(item) {
+    if (room !== item) classicCustom = 0;
     room = item;
     library.active = room.id;
     save();
@@ -404,7 +405,7 @@ function showSettings() {
       <span>礼包分级试听</span>
       ${grades.map((grade,i) => `<button data-tier="${i}">${grade.label}</button>`).join('')}
     </div>
-    ${toggle('repeat','允许重复点名','双人对话始终抽取两位不同的同学')}
+    ${toggle('repeat','允许重复点名','同一次点名中，每位同学最多出现一次')}
     ${toggle('lite','简化动效','缩短转场和转盘动画，保留选牌和敲礼包')}
     <label class="setting">揭晓速度<select name="speed">
       <option value="0.55">快速</option><option value="1">标准</option><option value="1.4">慢速</option></select></label>

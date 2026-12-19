@@ -64,7 +64,7 @@ function coverArt(key) {
   return parcel();
 }
 
-// 幸运抽卡。先把姓名锁在牌位上，再按老师选择的顺序记录 A、B。
+// 手动与自动共用同一手牌，按翻开的顺序记录 A、B。
 function dealCards(pool) {
   const hand = shuffle(choose(pool, 3));
   pending.cards = hand;
@@ -90,11 +90,40 @@ function dealCards(pool) {
 function enableCards() {
   clearTimeout(pending.timer);
   sound.stop();
-  pending.phase = 'choose';
   $('.deck').classList.remove('dealing');
+  if (pending.autoIds) return startAutoFlip();
+  pending.phase = 'choose';
   for (const card of document.querySelectorAll('.deck button')) card.disabled = false;
   $('#pickPrompt').textContent = mode === 1 ? '请选择一张牌' : '请依次选择两张牌';
   updateControls();
+}
+
+function autoFlipCards() {
+  if (!pending?.cards || pending.autoIds || !['deal','choose'].includes(pending.phase)) return;
+  const picked = pending.result.ids;
+  // 只随机排列尚未选过的牌，提前锁定后续顺序。跳过动画也沿用这个结果。
+  const rest = shuffle(pending.cards.filter(id => !picked.includes(id)));
+  pending.autoIds = picked.concat(rest.slice(0, mode - picked.length));
+  if (pending.phase === 'deal') {
+    $('#pickPrompt').textContent = '洗牌后自动翻牌';
+    updateControls();
+    return;
+  }
+  startAutoFlip();
+}
+
+function startAutoFlip() {
+  pending.phase = 'auto';
+  for (const card of document.querySelectorAll('.deck button')) card.disabled = true;
+  $('#pickPrompt').textContent = '正在自动翻牌…';
+  updateControls();
+  const lead = pending.result.ids.length ? Math.max(0, pending.nextFlipAt - performance.now()) : 100 * settings.speed;
+  afterStep(settings.lite ? 0 : lead, flipNextCard);
+}
+
+function flipNextCard() {
+  const id = pending.autoIds[pending.result.ids.length];
+  flipCard(pending.cards.indexOf(id));
 }
 
 function faceOf(id, role) {
@@ -104,8 +133,12 @@ function faceOf(id, role) {
 }
 
 function selectCard(i) {
-  const hand = pending?.cards;
-  if (!hand || pending.phase !== 'choose' || !hand[i]) return;
+  if (!pending?.cards || pending.phase !== 'choose' || !pending.cards[i]) return;
+  flipCard(i);
+}
+
+function flipCard(i) {
+  const hand = pending.cards;
   const ids = pending.result.ids;
   const id = hand[i];
   if (ids.includes(id)) return;
@@ -118,6 +151,9 @@ function selectCard(i) {
   sound.pick();
   sound.flip(.12 * settings.speed, ids.length === mode);
   if (ids.length < mode) {
+    const interval = settings.lite ? 180 : 700 * settings.speed;
+    pending.nextFlipAt = performance.now() + interval;
+    if (pending.autoIds) return afterStep(interval, flipNextCard);
     $('#pickPrompt').textContent = '请再选一张牌';
     updateControls();
     return;
@@ -147,6 +183,7 @@ function roleLabel(order, count) {
 }
 
 function finishCards(skipped = false) {
+  if (pending.autoIds) pending.result.ids = pending.autoIds;
   pending.result.hand = pending.cards;
   reveal(skipped);
 }
