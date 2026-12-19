@@ -191,7 +191,7 @@ function scenePanel() {
   };
 }
 
-function refresh(clearResult = true) {
+function refresh(clearResult = true, readyScene = fixedScene) {
   $('#className').textContent = room.name;
   $('#students').textContent = room.students.length + ' 人';
   document.body.classList.toggle('lite', settings.lite);
@@ -206,7 +206,7 @@ function refresh(clearResult = true) {
   $('#theme').hidden = $('#brand').hidden = fixedScene !== 'classic';
   if (clearResult) {
     visible = null;
-    showReady();
+    showReady(readyScene);
   }
   updateControls();
 }
@@ -263,6 +263,8 @@ function updateControls() {
   } else if (rolling) {
     draw.textContent = '跳过动画';
     shortcuts.textContent = '按空格立即揭晓';
+  } else if (!visible && $('#stage').dataset.scene === 'wheel') {
+    shortcuts.textContent = '点击转盘或按空格键开始　·　Esc 返回经典点名';
   }
   for (const button of document.querySelectorAll('#classMenu,#manage,#settings,#undo,#reset,#progress')) {
     button.disabled = rolling;
@@ -280,15 +282,17 @@ function enterStage(index = null) {
   cancelPending();
   fixedScene = index;
   revealTime = -Infinity;
-  refresh();
-  if (index !== 'classic') beginDraw();
+  const scene = index ?? peekRotation();
+  refresh(true, scene);
+  // 转盘和经典点名先待机，抽卡与礼包仍在入场时准备好道具。
+  if (scene === 'cards' || scene === 'gift') beginDraw();
 }
 
-function showReady() {
-  fillBackdrop(fixedScene);
+function showReady(scene) {
+  fillBackdrop(scene);
   $('#stage').className = 'ready';
   $('#performance').replaceChildren();
-  if (fixedScene === 'classic') {
+  if (scene === 'classic') {
     $('#outcome').innerHTML = `<div class="classic-title">
       <span class="overline"><b></b>WHO’S NEXT?<b></b></span>
       <h2>准备点名</h2>
@@ -297,7 +301,7 @@ function showReady() {
   }
   // 撤销、重置或切班后保持待命，不自动写入下一条记录。
   $('#outcome').innerHTML = `<button class="idle-prop" aria-label="开始点名">
-    ${fixedScene ? coverArt(fixedScene) : icon('shuffle')}</button>`;
+    ${scene ? coverArt(scene) : icon('shuffle')}</button>`;
   $('.idle-prop').onclick = () => beginDraw();
 }
 
