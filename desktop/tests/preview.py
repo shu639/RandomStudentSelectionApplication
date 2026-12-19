@@ -5,6 +5,15 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 
+def controls_layout(page):
+    # 用布局尺寸排除鼠标悬浮、按下时的视觉缩放。
+    return page.evaluate("""() =>
+        ['.options', '#mode', '.options .primary:not([hidden])', '.secondaries'].map(selector => {
+            const el = document.querySelector(selector);
+            return [el.offsetLeft, el.offsetWidth, el.offsetTop, el.offsetHeight];
+        })""")
+
+
 def check(page):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
@@ -17,6 +26,7 @@ def check(page):
     key = page.keyboard.press
     evaluate = page.evaluate
     expect(find("#total")).to_have_text("0 / 8")
+    classic = controls_layout(page)
     find("#customCount").click()
     for value in ["", "-1", "0", "1.5", "9"]:
         find("#countInput").fill(value)
@@ -24,6 +34,7 @@ def check(page):
     find("#countInput").fill("5")
     key("Enter")
     expect(find("#customCount")).to_have_attribute("aria-pressed", "true")
+    assert controls_layout(page) == classic
     key("Space")
     expect(find("#performance .person")).to_have_count(5)
     key("Space")
@@ -52,7 +63,9 @@ def check(page):
     right = bar["x"] + bar["width"] - double["x"] - double["width"]
     assert abs(left - right) < 1, (left, right)
     find('[data-count="2"]').click()
+    interactive = controls_layout(page)
     find("#autoFlip").click()
+    assert controls_layout(page) == interactive
     locked = evaluate("pending.autoIds")
     assert len(set(locked)) == 2
     expect(find("#autoFlip")).to_be_disabled()
@@ -60,6 +73,7 @@ def check(page):
     expect(find("#performance .chosen small")).to_have_text("A")
     expect(find("#performance .chosen")).to_have_count(2)
     expect(find("#outcome .card")).to_have_count(3)
+    assert controls_layout(page) == interactive
     assert evaluate("room.history[0].ids") == locked
     expect(find("#total")).to_have_text("2 / 8")
 
@@ -80,6 +94,20 @@ def check(page):
     expect(find("#customCount")).to_contain_text("5 人")
     expect(find("#total")).to_have_text("0 / 8")
     assert evaluate("!pending && !room.history.length")
+    # 礼包开启后，右侧一键变两键，整排控件仍应留在原位。
+    find('[data-mode="gift"]').click()
+    expect(find("#openNow")).to_be_visible()
+    expect(find("#undo")).to_be_hidden()
+    expect(find("#reset")).to_be_hidden()
+    assert controls_layout(page) == interactive
+    find("#openNow").click()
+    expect(find("#openNow")).to_be_hidden()
+    expect(find("#undo")).to_be_visible()
+    expect(find("#reset")).to_be_visible()
+    assert controls_layout(page) == interactive
+    find("#undo").click()
+    expect(find("#total")).to_have_text("0 / 8")
+    find('[data-mode="classic"]').click()
     check_count_hold(page)
     assert not errors, errors
 

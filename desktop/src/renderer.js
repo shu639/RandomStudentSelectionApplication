@@ -244,7 +244,6 @@ function updateControls() {
   shortcuts.textContent = fixedScene === 'classic' ? '按空格键开始，再按一次停止' : '按空格键点名　·　Esc 返回经典点名';
   const gift = pending?.result.scene === 'gift';
   $('#openNow').hidden = !gift;
-  $('#undo').hidden = $('#reset').hidden = gift;
   if (pending?.result.scene === 'classic') {
     draw.disabled = pending.stopping;
     draw.innerHTML = icon('stop') + (pending.stopping ? '正在停止' : '停止');

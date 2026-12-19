@@ -23,7 +23,12 @@
 .segments { background: #060b1da1; border: 1px solid #ffffff3d; border-radius: 50px; padding: 4px; }
 .segments button { border-radius: 42px; min-width: 5.8em; }
 .segments [aria-pressed=true] { background-color: #fff1d228; color: #ffda92; }
-.secondaries { justify-content: center; }
+/* 直接开启与撤销、重置共用同一行，切换时保留两列的实际宽度。 */
+.secondaries { display: grid; grid-template-columns: max-content max-content; justify-content: center; }
+#undo { grid-area: 1 / 1; }
+#reset { grid-area: 1 / 2; }
+#openNow { grid-area: 1 / 1 / 2 / -1; justify-self: stretch; }
+#openNow:not([hidden]) ~ button { visibility: hidden; }
 .secondaries button { border: 1px solid #ffffff35; border-radius: 40px; background: #060b1dbb; }
 #draw:disabled { opacity: .68; }
 #performance, #outcome {
@@ -294,7 +299,7 @@
 @media (max-width: 960px) {
   .options { gap: 1.5vw; }
   .options button:not(.primary) { min-width: 0; padding-inline: .6em; }
-  .options .primary { min-width: 8em; }
+  .options .primary { min-width: 9em; }
 }
 @media (max-height: 660px) {
   #controls { bottom: 2vh; }

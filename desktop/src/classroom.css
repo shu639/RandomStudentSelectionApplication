@@ -47,7 +47,7 @@
 #stage #controls { bottom:10.3vh; gap:1.35vh; }
 #stage #performance,#stage #outcome { inset:17.9vh 0 23vh; }
 #stage[data-scene=classic] #controls { bottom:14.6vh; gap:2.15vh; }
-#customCount { gap:.35em; min-width:7.65em; }
+#customCount { gap:.35em; min-width:8.25em; }
 #customCount svg { width:1em; height:1em; }
 #mode { display:flex; justify-self:center; }
 #panel:has(#countForm) { width:min(92vw,26rem); }
@@ -162,8 +162,9 @@ body > #toast { bottom:2.5vh; max-width:55vw; text-align:center; }
   .options { gap:1.65vw; }
 }
 @media (max-width:1100px) {
-  #mode button { min-width:0; padding-inline:.6em; }
-  #customCount { min-width:7em; }
+  #mode button { padding-inline:.6em; }
+  #mode [data-count] { min-width:0; }
+  #customCount { min-width:7.75em; }
   #stage[data-scene=classic] .options { gap:1.35vw; }
 }
 @media (max-width:900px) {
