@@ -49,7 +49,7 @@
 #stage[data-scene=classic] #controls { bottom:14.6vh; gap:2.15vh; }
 #customCount { gap:.35em; min-width:7.65em; }
 #customCount svg { width:1em; height:1em; }
-#mode { display:flex; }
+#mode { display:flex; justify-self:center; }
 #panel:has(#countForm) { width:min(92vw,26rem); }
 #countForm { text-align:center; }
 #countForm label { color:#d8e2fc; }

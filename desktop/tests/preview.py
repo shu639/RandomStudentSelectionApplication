@@ -44,6 +44,13 @@ def check(page):
 
     find('[data-mode="cards"]').click()
     expect(find("#customCount")).to_be_hidden()
+    # 右侧的撤销和重置按钮较宽时，人数选择框两端也应等宽。
+    bar = find("#mode").bounding_box()
+    single = find('[data-count="1"]').bounding_box()
+    double = find('[data-count="2"]').bounding_box()
+    left = single["x"] - bar["x"]
+    right = bar["x"] + bar["width"] - double["x"] - double["width"]
+    assert abs(left - right) < 1, (left, right)
     find('[data-count="2"]').click()
     find("#autoFlip").click()
     locked = evaluate("pending.autoIds")
