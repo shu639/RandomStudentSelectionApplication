@@ -1,0 +1,133 @@
+/* Four-mode classroom */
+:root { --bar: clamp(56px, 9.6vh, 106px); --pad: 3.7vw; }
+#brand {
+  display: flex; align-items: center; gap: .55em; font: 650 1.22rem "Microsoft YaHei UI", sans-serif;
+  letter-spacing:.055em; margin:0 1.45vw 0 0; padding:0; background:none; color:inherit; filter:none;
+}
+#brand i { color:var(--gold); transform:rotate(-6deg); }
+#theme { padding:.58em; font-size:1.12rem; }
+#tabs {
+  position: absolute; left: 50%; top:var(--bar); transform: translateX(-50%); z-index:4;
+  display:flex; align-items:center; gap:.2em; padding:4px; border:1px solid #bdceff35; border-radius:50px;
+  background:#0b122acf; box-shadow:0 4px 24px #060f2326; color:#d5def3;
+}
+#tabs button { padding-inline:1.4em; border-radius:44px; font-weight:600; min-height:clamp(38px,5.4vh,66px); }
+#tabs [aria-pressed=true] { background:#ffe5af; color:#493010; box-shadow:inset 0 1px #fff3d9; }
+#tabs #sceneMenu { padding-inline:.85em; font-size:1rem; }
+#tabs #sceneMenu svg { color:inherit; }
+#stage[data-scene=classic] #backdrop {
+  background: radial-gradient(ellipse at 50% 45%,#234378 0%,transparent 56%),
+    radial-gradient(ellipse at 0 92%,#0f3d57,transparent 47%),
+    radial-gradient(ellipse at 95% 2%,#1c3265,transparent 45%),#09162e;
+}
+#stage[data-scene=classic] #backdrop::after {
+  background:linear-gradient(transparent 60%, #07142a55);
+}
+#orbit { display:none; }
+[data-scene=classic] #orbit {
+  display:block; position:absolute; pointer-events:none; inset:22% 4% 31%;
+  color:#94c7ff33; mask:linear-gradient(transparent,black 18%,black 82%,transparent);
+}
+#orbit::before,#orbit::after {
+  content:''; position:absolute; inset:9% 11%; border-radius:50%; border:1px solid;
+  transform:rotate(-11deg); mask:linear-gradient(90deg,black,transparent 34%,transparent 66%,black);
+}
+#orbit::after { transform:rotate(9deg); inset:16% 5%; opacity:.7; }
+#orbit i {
+  position:absolute; left:14%; top:54%; background:#ffe8b1; width:1.65vh; aspect-ratio:1;
+  clip-path:polygon(50% 0,61% 37%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 37%);
+}
+#orbit i:nth-child(2) { left:23%; top:28%; width:1vh; opacity:.68; }
+#orbit i:nth-child(3) { left:84%; top:37%; width:2vh; }
+#orbit i:nth-child(4) { left:78%; top:73%; width:.96vh; opacity:.8; }
+.classic-title .overline { justify-content:center; font:600 clamp(14px,2vh,26px) Georgia; }
+.classic-title h2 { display:block; font:700 min(12.6vh,12vw)/1.48 "Microsoft YaHei UI",sans-serif;
+  letter-spacing:.105em; margin:.08em 0 .14em .105em; color:#fff; text-shadow:0 6px 30px #89b1ff35; }
+.classic-title p { font:italic min(3.3vh,3.8vw) Georgia; color:#cfddf8; letter-spacing:.018em; }
+#stage #controls { bottom:10.3vh; gap:1.35vh; }
+#stage #performance,#stage #outcome { inset:17.9vh 0 23vh; }
+#stage[data-scene=classic] #controls { bottom:14.6vh; gap:2.15vh; }
+[data-scene=classic] .person strong { color:inherit; }
+[data-scene=classic].rolling .person { scale:.94; }
+[data-scene=classic].revealed .person { animation:focusName .5s cubic-bezier(.2,1.44,.34,1); }
+@keyframes focusName { from { scale:.94; filter:brightness(1.5) drop-shadow(0 0 18px #ffda9285); } }
+#progress {
+  position:absolute; bottom:2.5vh; right:var(--pad); gap:.75em;
+  background:#060e2040; border-color:#d3e0ff24; color:#c7d4ef; font-size:.91rem;
+}
+#progress:disabled { opacity:.75; }
+#progress:active { transform:none; }
+#progress span:first-child { display:flex; gap:.55em; align-items:center; }
+#total { font-size:1.15em; color:var(--gold); letter-spacing:.05em; }
+#progress i { rotate:-90deg; }
+#draw { min-height:2.8em; }
+#draw:disabled { cursor:default; }
+[data-scene=classic] #draw::after { animation:none; }
+[data-scene=classic].rolling #draw svg { fill:currentColor; }
+#stage .rim { --size:min(49vh,45vw); }
+#stage .candidates { width:min(32vw,44vh); }
+#stage .candidates div { overflow:hidden; position:relative; gap:1em; padding:.34vh .62em; min-height:4.9vh; }
+#stage .candidates div i { font:600 1.94vh/2.94vh Georgia; width:3.1vh; height:3.1vh; color:white; }
+#stage .candidates div span { white-space:nowrap; }
+.candidates .locked { animation:lock .42s ease-out; }
+@keyframes lock { from { background:#ffdc8f; color:#321e07; transform:scale(1.05); } }
+#stage .rim { z-index:1; }
+#stage .dial span { pointer-events:none; }
+#stage .deck { --card-width:min(23vw,26vh); }
+#stage #swap { margin-top:1vh; }
+#stage .unbox { scale:.91; }
+#stage .legend-line { margin-top:1vh; }
+#stage .cast.group { max-height:34vh; }
+#stage .grade { text-shadow:0 2px 7px #000; }
+#stage .person { padding-block:1.6vh; }
+.idle-prop { position:relative; width:min(46vh,50vw); aspect-ratio:1; container-type:size; }
+.idle-prop .fan,.idle-prop .wheel-cover { top:50%; }
+.idle-prop svg { width:12vh; height:12vh; }
+.idle-prop:enabled:hover { background:transparent; scale:1.035; }
+#stage .deck.settled { margin-top:0; }
+.light { color:#142f58; }
+.light #stage[data-scene=classic] #backdrop { background:radial-gradient(ellipse at 50% 45%,white,#eaf4ff 57%,#d8e9fb); }
+.light #stage[data-scene=classic] #backdrop::after { background:none; }
+.light .topbar button,.light #performance,.light #outcome,.light .person strong { text-shadow:none; }
+.light .classic-title h2 { color:#12315d; }
+.light .classic-title p,.light #students,.light #shortcut { color:#455f85; }
+.light .topbar i,.light #brand i,.light .overline,.light #total,.light .person span { color:#85510a; }
+.light .overline b::after,.light #orbit i { background:#c48529; }
+.light #orbit { color:#3465bb50; }
+.light .topbar .divider { background:#28457040; }
+.light .glass,.light #tabs,.light .segments,.light .secondaries button,.light #swap,.light #progress {
+  background:#ffffff99; color:#243f64; border-color:#305d9635;
+}
+.light #tabs [aria-pressed=true],.light .segments [aria-pressed=true] { color:white; background:#254a81; }
+.light .topbar button:enabled:hover,.light #tabs button[aria-pressed=false]:hover,.light #mode button[aria-pressed=false]:hover,
+.light .secondaries button:enabled:hover,.light #progress:enabled:hover { color:#164797; background:#dde9fe; }
+.light #draw { box-shadow:inset 0 -3px 0 #e2983b,0 6px 24px #965a172d; border-color:#f5b755; }
+.light #toast { color:white; }
+#listen { gap:.6em; margin-bottom:.75em; }
+#listen button { flex:1; padding-inline:.42em; }
+#listen button svg { width:.8em; }
+#giftListen { margin:.55em 0 1em; justify-content:space-between; gap:.3em; }
+#giftListen button { min-height:34px; padding:.35em .75em; font-size:.92em; }
+#giftListen button:last-child { color:var(--gold); }
+#content .setting { padding:.67em 0; }
+#content output { min-width:3em; text-align:right; }
+#content input[type=range] { flex:1; max-width:60%; }
+@media(max-width:960px),(max-height:670px) {
+  #tabs button { padding:.44em .78em; min-height:36px; }
+  .topbar button { min-height:38px; }
+  #stage #performance,#stage #outcome { inset:20vh 0 24vh; }
+  #stage .deck { --card-width:min(23vw,23vh); }
+  #stage .unbox { scale:.85; }
+  #draw { font-size:17px; }
+  #brand { font-size:1rem; }
+  .options { gap:1.65vw; }
+}
+@media(max-width:760px) {
+  #progress { min-height:34px; right:1.3vw; bottom:1.2vh; padding:.4em; }
+  #progress span:first-child { display:none; }
+  :root { font-size:13px; --pad:1.8vw; }
+  #tabs button { padding-inline:.66em; }
+  #tabs button[data-mode] svg,#brand i,#students,.topbar button[data-icon] svg:not(:only-child),.options button:not(.primary) svg { display:none; }
+  .options { gap:1vw; }
+  .options button:not(.primary) { padding-inline:.38em; }
+}
