@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
-  <title>靳老师专属 · 课堂点名 2.3.1</title>
-  <link rel="icon" href="assets/icon.png">
+  <title>靳老师专属</title>
+  <link rel="icon" type="image/x-icon" href="assets/icon.ico">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="scenes.css">
   <link rel="stylesheet" href="classroom.css">
@@ -20,7 +20,7 @@
   <div id="theatre" aria-hidden="true"></div>
   <header class="topbar">
     <div class="row">
-      <h1 id="brand"><i data-icon="book"></i>靳老师专属</h1>
+      <h1 id="brand"><img src="assets/icon.png" alt="" draggable="false">靳老师专属</h1>
       <button id="classMenu" class="glass" aria-label="切换班级">
         <i data-icon="people"></i><strong id="className"></strong><span id="students"></span><i data-icon="down"></i>
       </button>
@@ -52,8 +52,10 @@
         <div id="mode" class="segments">
           <button data-count="1" data-icon="person">单人</button>
           <button data-count="2" data-icon="people">双人</button>
+          <button id="customCount" aria-haspopup="dialog" title="自定义人数">自定义人数</button>
         </div>
         <button id="draw" class="primary" data-icon="play">开始点名</button>
+        <button id="autoFlip" class="primary" data-icon="shuffle" hidden>自动翻牌</button>
         <div class="row secondaries">
           <button id="openNow" hidden>直接开启</button>
           <button id="undo" data-icon="undo">撤销</button>

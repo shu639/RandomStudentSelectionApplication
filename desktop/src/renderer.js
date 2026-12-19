@@ -42,10 +42,78 @@ function notify(message) {
 }
 
 let fixedScene = 'classic';
+// 单人、双人仍可在玩法间沿用。多人仅覆盖当前班级的经典点名。
 let mode = 1;
+let classicCustom = 0;
 let pending = null;
 let visible = null;
 let revealTime = -Infinity;
+
+function selectedCount() {
+  return fixedScene === 'classic' && classicCustom ? classicCustom : mode;
+}
+
+function setClassicCount(count) {
+  classicCustom = count > 2 ? count : 0;
+  if (!classicCustom) mode = count;
+  updateControls();
+}
+
+function editClassicCount() {
+  if (pending || fixedScene !== 'classic') return;
+  const max = room.students.length;
+  if (!max) return manage();
+  const remaining = available().length;
+  const initial = Math.min(max, classicCustom || 3);
+  showPanel('自定义人数', `<form id="countForm">
+    <label for="countInput">每次点名人数</label>
+    <div class="count-stepper">
+      <button type="button" id="countLess" aria-label="减少一人">−</button>
+      <input id="countInput" inputmode="numeric" autocomplete="off" aria-describedby="countHint" value="${initial}">
+      <button type="button" id="countMore" aria-label="增加一人">＋</button>
+    </div>
+    <p id="countHint" aria-live="polite"></p>
+    <div class="row gap"><button type="button" id="cancel">取消</button>
+      <button class="gold" type="submit" id="applyCount">确定</button></div>
+  </form>`);
+  const input = $('#countInput');
+  const hint = $('#countHint');
+  function readCount() {
+    const value = input.value.trim().normalize('NFKC');
+    const n = /^\d+$/.test(value) ? Number(value) : NaN;
+    return n >= 1 && n <= max ? n : 0;
+  }
+  function sync() {
+    const n = readCount();
+    input.setAttribute('aria-invalid', !n);
+    $('#applyCount').disabled = !n;
+    $('#countLess').disabled = n <= 1;
+    $('#countMore').disabled = !n || n >= max;
+    hint.classList.toggle('warning', !n || n > remaining);
+    if (!n) hint.textContent = `请输入 1 到 ${max} 之间的整数`;
+    else if (!remaining) hint.textContent = '当前没有可抽取的同学';
+    else if (n > remaining) hint.textContent = `本轮只剩 ${remaining} 人，这次将抽取 ${remaining} 人`;
+    else hint.textContent = `当前可抽 ${remaining} 人 · 全班 ${max} 人`;
+  }
+  input.oninput = sync;
+  for (const [id, step] of [['#countLess', -1], ['#countMore', 1]]) {
+    $(id).onclick = () => {
+      input.value = readCount() + step;
+      sync();
+    };
+  }
+  $('#cancel').onclick = closePanel;
+  $('#countForm').onsubmit = event => {
+    event.preventDefault();
+    const count = readCount();
+    if (!count) return sync();
+    closePanel();
+    setClassicCount(count);
+  };
+  sync();
+  input.focus();
+  input.select();
+}
 
 function posters() {
   return Object.entries(scenes).map(([key, scene]) => `
@@ -106,11 +174,22 @@ function updateControls() {
   }
   $('#sceneMenu').innerHTML = (fixedScene === null ? icon('shuffle') + '随机' : '') + icon('down');
   $('#sceneMenu').setAttribute('aria-pressed',fixedScene === null);
-  for (const button of document.querySelectorAll('#mode button')) {
-    button.setAttribute('aria-pressed', Number(button.dataset.count) === mode);
+  if (classicCustom > room.students.length) classicCustom = 0;
+  const count = selectedCount();
+  const custom = $('#customCount');
+  custom.hidden = fixedScene !== 'classic';
+  custom.setAttribute('aria-pressed', count > 2);
+  custom.innerHTML = (count > 2 ? count + ' 人' : '自定义人数') + icon('down');
+  for (const button of document.querySelectorAll('#mode [data-count]')) {
+    button.setAttribute('aria-pressed', Number(button.dataset.count) === count);
   }
   const draw = $('#draw');
   const shortcuts = $('#shortcut');
+  const auto = $('#autoFlip');
+  draw.hidden = Boolean(pending?.cards && (pending.phase !== 'flip' || pending.autoIds));
+  auto.hidden = !draw.hidden;
+  auto.disabled = Boolean(pending?.autoIds);
+  auto.innerHTML = icon('shuffle') + (auto.disabled ? '自动翻牌中' : '自动翻牌');
   draw.disabled = false;
   draw.innerHTML = icon('play') + (visible ? '继续点名' : '开始点名');
   shortcuts.textContent = fixedScene === 'classic' ? '按空格键开始，再按一次停止' : '按空格键点名　·　Esc 返回经典点名';
@@ -120,16 +199,19 @@ function updateControls() {
   if (pending?.result.scene === 'classic') {
     draw.disabled = pending.stopping;
     draw.innerHTML = icon('stop') + (pending.stopping ? '正在停止' : '停止');
-    shortcuts.textContent = '空格键停止　·　Esc 取消本次点名';
+    shortcuts.textContent = pending.count < count
+      ? `只剩 ${pending.count} 人，本次全部抽取　·　空格键停止`
+      : '空格键停止　·　Esc 取消本次点名';
   } else if (gift) {
     draw.disabled = pending.busy;
     draw.textContent = pending.turns ? '敲一下' : '开启礼包';
     $('#openNow').disabled = pending.busy;
     shortcuts.textContent = '轻触礼包或按空格键　·　Esc 取消';
   } else if (pending?.result.scene === 'cards') {
-    draw.disabled = pending.phase === 'choose';
-    draw.textContent = draw.disabled ? '请选牌' : '跳过动画';
-    shortcuts.textContent = `点击牌面或按数字键 ${pending.cards.map((_,i) => i+1).join(' / ')} 选牌`;
+    draw.textContent = '跳过动画';
+    if (pending.autoIds || pending.phase === 'flip') shortcuts.textContent = '按空格立即揭晓';
+    else if (pending.phase === 'deal') shortcuts.textContent = '可提前选择自动翻牌　·　空格跳过洗牌';
+    else shortcuts.textContent = `点牌或按 ${pending.cards.map((_,i) => i+1).join(' / ')} 手选　·　空格自动翻牌`;
   } else if (rolling) {
     draw.textContent = '跳过动画';
     shortcuts.textContent = '按空格立即揭晓';
@@ -138,7 +220,7 @@ function updateControls() {
     button.disabled = rolling;
   }
   const canResize = gift ? pending.turns === 3 && !pending.busy
-    : pending?.cards && !pending.result.ids.length;
+    : pending?.cards && !pending.autoIds && !pending.result.ids.length;
   for (const button of document.querySelectorAll('#mode button')) {
     button.disabled = rolling && !canResize;
   }
@@ -150,7 +232,6 @@ function enterStage(index = null) {
   cancelPending();
   fixedScene = index;
   revealTime = -Infinity;
-  document.title = index === 'classic' ? '靳老师专属 · 课堂点名 2.3.1' : '英语课堂';
   refresh();
   if (index !== 'classic') beginDraw();
 }
@@ -190,21 +271,46 @@ function afterStep(ms, action) {
   }, ms);
 }
 
+// 滚动和定格使用相同的格子，最后一排不足一行时居中。
+function castSlots(count) {
+  const pair = count === 2;
+  const slots = Array.from({length:count}, (_,i) =>
+    `<div class="person">${pair ? '<span>'+(i ? 'B' : 'A')+'</span>' : ''}<strong></strong></div>`
+  ).join('');
+  if (count <= 2) return `<div class="cast ${pair ? 'pair' : ''}">${slots}</div>`;
+  let cols = Math.ceil(Math.sqrt(count));
+  if (count === 8 || count % cols === 1) cols++;
+  return `<div class="classic-grid" style="--cols:${cols};--rows:${Math.ceil(count / cols)}">${slots}</div>`;
+}
+
+function setCastName(label, name, count) {
+  if (count <= 2) {
+    label.style.setProperty('--max', nameWidth(name, count === 2));
+  } else {
+    const length = Array.from(name).length;
+    const lines = Math.max(1, Math.ceil(length / 6));
+    label.style.setProperty('--lines', lines);
+    label.style.setProperty('--units', Math.max(3, Math.ceil(length / lines)));
+  }
+  label.textContent = name;
+}
+
 // 滚动只供展示。按下停止时按权重抽取一次，减速过程不再修改结果。
 function rollClassic(pool) {
+  const count = Math.min(selectedCount(), pool.length);
+  pending.count = count;
   pending.pool = pool;
   pending.stopping = false;
-  $('#performance').innerHTML = `<div class="cast ${mode === 2 ? 'pair' : ''}">${
-    Array.from({length:mode}, (_,i) => `<div class="person">${mode===2 ? '<span>'+(i ? 'B' : 'A')+'</span>' : ''}<strong></strong></div>`).join('')
-  }</div>`;
+  $('#performance').innerHTML = castSlots(count);
   const labels = [...document.querySelectorAll('#performance strong')];
   pending.roll = () => {
     const display = pool.slice();
     labels.forEach(label => {
       const index = Math.floor(Math.random() * display.length);
-      const name = display.splice(index, 1)[0].name;
-      label.style.setProperty('--max', nameWidth(name,mode===2));
-      label.textContent = name;
+      const name = display[index].name;
+      display[index] = display[display.length - 1];
+      display.pop();
+      setCastName(label, name, count);
     });
     sound.classicTick();
     if (!pending.stopping) afterStep(classicTiming.interval, pending.roll);
@@ -215,7 +321,7 @@ function rollClassic(pool) {
 function stopClassic() {
   if (pending.stopping) return;
   pending.stopping = true;
-  pending.result.ids = choose(pending.pool,mode);
+  pending.result.ids = choose(pending.pool,pending.count);
   if (settings.lite) return reveal();
   updateControls();
   const delays = [...classicTiming.braking];
@@ -236,8 +342,9 @@ function beginDraw(entry = null) {
     if (pending.result.scene === 'classic') return stopClassic();
     if (pending.result.scene === 'gift') return tapGift();
     if (pending.result.scene === 'cards') {
-      if (pending.phase === 'deal') enableCards();
-      else if (pending.phase === 'flip') finishCards(true);
+      if (pending.autoIds || pending.phase === 'flip') finishCards(true);
+      else if (pending.phase === 'deal') enableCards();
+      else if (pending.phase === 'choose') autoFlipCards();
       return;
     }
     return reveal(true);
@@ -245,10 +352,12 @@ function beginDraw(entry = null) {
   if (!entry && performance.now() - revealTime < 350) return;
   if (!room.students.length) return manage();
   const pool = available();
-  if (!entry && pool.length < mode) {
-    if (pool.length) return notify('只剩一位可抽，请切换为单人点名');
+  if (!entry && !pool.length) {
     if (room.absent.length === room.students.length) return notify('全部学生已标记缺席，可在班级管理中恢复');
     return resetRound(true);
+  }
+  if (!entry && fixedScene !== 'classic' && pool.length < mode) {
+    return notify('只剩一位可抽，请切换为单人点名');
   }
   sound.stop();
   if (settings.sound) sound.start();
@@ -288,20 +397,17 @@ function showResult() {
   const area = $('#outcome');
   const pair = ids.length === 2 && !group;
   const title = resultTitle(visible);
-  const cast = ids.map((id, index) => {
-    const name = studentById(id).name;
-    if (group) return `<strong>${escapeText(name)}</strong>`;
-    return `<div class="person">
-      ${pair ? `<span>${index ? 'B' : 'A'}</span>` : ''}
-      <strong style="--max:${nameWidth(name,pair)}">${escapeText(name)}</strong></div>`;
-  }).join('');
-  const table = scene === 'cards' && visible.hand?.length
-    ? cardResults(visible)
-    : `<div class="cast ${pair ? 'pair' : ''} ${group ? 'group' : ''}">${cast}</div>`;
+  let table;
+  if (scene === 'cards' && visible.hand?.length) table = cardResults(visible);
+  else if (group) table = `<div class="cast group">${ids.map(id =>
+    `<strong>${escapeText(studentById(id).name)}</strong>`).join('')}</div>`;
+  else table = castSlots(ids.length);
   area.innerHTML = `${!group && (scene === 'classic' || scene === 'cards') ? '' : '<div class="result-head">' + escapeText(title) + '</div>'}
     ${table}
     ${scene === 'gift' && level === 3 ? '<p class="legend-line">恭喜获得传说级待遇——回答老师的一个问题！</p>' : ''}
     ${pair ? `<button id="swap">${icon('swap')} 交换角色</button>` : ''}`;
+  area.querySelectorAll('.person strong').forEach((label,i) =>
+    setCastName(label, studentById(ids[i]).name, ids.length));
   if (scene === 'gift') giftFinale(level);
   if (pair) $('#swap').onclick = () => {
     visible.ids.reverse();
@@ -373,10 +479,13 @@ function setup() {
     $('#full').title = full ? '退出全屏' : '全屏 (F11)';
   });
   $('#draw').onclick = () => beginDraw();
+  $('#autoFlip').onclick = autoFlipCards;
   $('#mode').onclick = event => {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
+    if (button.id === 'customCount') return editClassicCount();
     const next = Number(button.dataset.count);
+    if (fixedScene === 'classic') return setClassicCount(next);
     if (next === mode) return;
     if (pending) {
       const pool = available();

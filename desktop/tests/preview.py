@@ -1,0 +1,85 @@
+"""用 Python Playwright 和 Chrome 检查离线预览。仅在临时浏览器中使用虚构名单。"""
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def check(page):
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.add_init_script("""
+      localStorage.setItem('picker_students', JSON.stringify(
+        Array.from({length: 8}, (_, i) => ({name: '体验生' + (i+1)}))));
+    """)
+    page.goto((Path(__file__).resolve().parents[1] / "src/index.html").as_uri())
+    find = page.locator
+    key = page.keyboard.press
+    evaluate = page.evaluate
+    expect(find("#total")).to_have_text("0 / 8")
+    find("#customCount").click()
+    for value in ["", "-1", "0", "1.5", "9"]:
+        find("#countInput").fill(value)
+        expect(find("#applyCount")).to_be_disabled()
+    find("#countInput").fill("5")
+    key("Enter")
+    expect(find("#customCount")).to_have_attribute("aria-pressed", "true")
+    key("Space")
+    expect(find("#performance .person")).to_have_count(5)
+    key("Space")
+    expect(find("#outcome .person")).to_have_count(5)
+    expect(find("#total")).to_have_text("5 / 8")
+    assert evaluate("room.history.length === 1 && new Set(visible.ids).size === 5")
+
+    # 揭晓后有 350 毫秒的防连点保护。
+    page.wait_for_timeout(400)
+    key("Space")
+    expect(find("#performance .person")).to_have_count(3)
+    key("Space")
+    expect(find("#total")).to_have_text("8 / 8")
+    find("#undo").click()
+    expect(find("#total")).to_have_text("5 / 8")
+    find("#undo").click()
+    expect(find("#total")).to_have_text("0 / 8")
+
+    find('[data-mode="cards"]').click()
+    expect(find("#customCount")).to_be_hidden()
+    find('[data-count="2"]').click()
+    find("#autoFlip").click()
+    locked = evaluate("pending.autoIds")
+    assert len(set(locked)) == 2
+    expect(find("#autoFlip")).to_be_disabled()
+    expect(find("#performance .chosen")).to_have_count(1)
+    expect(find("#performance .chosen small")).to_have_text("A")
+    expect(find("#performance .chosen")).to_have_count(2)
+    expect(find("#outcome .card")).to_have_count(3)
+    assert evaluate("room.history[0].ids") == locked
+    expect(find("#total")).to_have_text("2 / 8")
+
+    find("#undo").click()
+    find('[data-mode="cards"]').click()
+    find('.card[data-slot="1"]').click()
+    first = evaluate("pending.cards[1]")
+    expect(find("#performance .chosen small")).to_have_text("A")
+    find("#autoFlip").click()
+    locked = evaluate("pending.autoIds")
+    assert locked[0] == first and len(set(locked)) == 2
+    key("Space")
+    assert evaluate("room.history.map(entry => entry.ids)") == [locked]
+    find("#undo").click()
+    find('[data-mode="cards"]').click()
+    find("#autoFlip").click()
+    key("Escape")
+    expect(find("#customCount")).to_contain_text("5 人")
+    expect(find("#total")).to_have_text("0 / 8")
+    assert evaluate("!pending && !room.history.length")
+    assert not errors, errors
+
+
+if __name__ == "__main__":
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(channel="chrome", headless=True)
+        try:
+            check(browser.new_page(offline=True, viewport={"width": 1366, "height": 768}))
+        finally:
+            browser.close()
+    print("离线预览检查通过")
