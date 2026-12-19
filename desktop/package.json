@@ -1,0 +1,42 @@
+{
+  "name": "class-random-picker",
+  "version": "2.3.0-preview.1",
+  "description": "靳老师专属 - 课堂随机点名软件",
+  "main": "main.js",
+  "scripts": {
+    "start": "set ELECTRON_RUN_AS_NODE= && electron .",
+    "build": "electron-builder --win portable",
+    "build:installer": "electron-builder --win"
+  },
+  "author": "Teacher",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.classroom.random-picker",
+    "productName": "靳老师专属",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "data/**/*"
+    ],
+    "forceCodeSigning": false,
+    "icon": "src/assets/icon.ico",
+    "artifactName": "${productName}.${ext}",
+    "win": {
+      "icon": "src/assets/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    }
+  }
+}

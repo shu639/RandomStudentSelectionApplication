@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <title>靳老师专属 · 课堂点名 2.3</title>
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="scenes.css">
+  <link rel="stylesheet" href="classroom.css">
+  <script defer src="assets/audio.js"></script>
+  <script defer src="sound.js"></script>
+  <script defer src="scenes.js"></script>
+  <script defer src="classroom.js"></script>
+  <script defer src="renderer.js"></script>
+</head>
+<body>
+  <div id="theatre" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="row">
+      <h1 id="brand"><i data-icon="book"></i>靳老师专属</h1>
+      <button id="classMenu" class="glass" aria-label="切换班级">
+        <i data-icon="people"></i><strong id="className"></strong><span id="students"></span><i data-icon="down"></i>
+      </button>
+    </div>
+    <div class="row">
+      <button id="manage" data-icon="book">班级管理</button>
+      <button id="settings" data-icon="settings">设置</button>
+      <span class="divider"></span>
+      <button id="theme" aria-label="切换主题"></button>
+      <button id="sound"></button>
+      <button id="full" data-icon="expand" aria-label="全屏" title="全屏 (F11)"></button>
+    </div>
+  </header>
+
+  <nav id="tabs" aria-label="点名模式">
+    <button data-mode="classic" data-icon="person">经典点名</button>
+    <button data-mode="cards" data-icon="cards">幸运抽卡</button>
+    <button data-mode="wheel" data-icon="wheel">神秘大转盘</button>
+    <button data-mode="gift" data-icon="gift">惊喜礼包</button>
+    <button id="sceneMenu" aria-label="更多模式" title="切换或随机轮换互动玩法"></button>
+  </nav>
+  <main id="stage" data-scene="classic">
+    <div id="backdrop" aria-hidden="true"></div>
+    <div id="orbit" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <section id="performance" aria-label="点名互动"></section>
+    <section id="outcome" aria-live="polite" aria-atomic="true"></section>
+    <div id="controls">
+      <div class="options">
+        <div id="mode" class="segments">
+          <button data-count="1" data-icon="person">单人</button>
+          <button data-count="2" data-icon="people">双人</button>
+        </div>
+        <button id="draw" class="primary" data-icon="play">开始点名</button>
+        <div class="row secondaries">
+          <button id="openNow" hidden>直接开启</button>
+          <button id="undo" data-icon="undo">撤销</button>
+          <button id="reset" data-icon="reset">重置本轮</button>
+        </div>
+      </div>
+      <small id="shortcut"></small>
+    </div>
+    <button id="progress" aria-label="查看本轮记录">
+      <span data-icon="history">本轮已点</span>
+      <strong id="total"></strong><i data-icon="down"></i>
+    </button>
+  </main>
+
+  <dialog id="panel">
+    <div class="panelHead row">
+      <h2></h2>
+      <button id="dismiss" data-icon="close" aria-label="关闭"></button>
+    </div>
+    <div id="content"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

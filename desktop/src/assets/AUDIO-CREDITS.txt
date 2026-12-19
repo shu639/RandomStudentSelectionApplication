@@ -1,0 +1,29 @@
+靳老师专属 2.3 · 本地音频素材
+
+audio.js 包含剪辑、降噪滤波、淡入淡出及电平调整后的录音片段，以及使用乐器实录采样编排的短乐句。播放时不需要联网。
+以下源录音和采样库以 CC0 1.0 发布。许可说明见 https://creativecommons.org/publicdomain/zero/1.0/
+
+纸牌
+KevinHilt — playing_cards.aif
+https://freesound.org/people/KevinHilt/sounds/196541/
+Vrymaa — Playing cards - Shuffling deck & deal
+https://freesound.org/people/Vrymaa/sounds/734631/
+
+机械
+DesignDean — Clickity clak sound library
+https://freesound.org/people/DesignDean/sounds/755026/
+CapsLok — Tools Ratchet.wav
+https://freesound.org/people/CapsLok/sounds/181634/
+
+纸箱
+TurboFool — Cardboard Box Opening.wav
+https://freesound.org/people/TurboFool/sounds/561012/
+ittou — Cardboard Box Rustle
+https://freesound.org/people/ittou/sounds/465449/
+
+音乐
+Versilian Studios Chamber Orchestra 2 Community Edition
+Sam Gossner、Simon Dalzell 录制，Elan Hickler / Soundemote 采样剪辑
+立式钢琴、竖琴、钟琴、马林巴、定音鼓、圆号、小提琴、中提琴和大提琴
+https://github.com/sgossner/VSCO-2-CE
+https://github.com/sgossner/VSCO-2-CE/blob/master/LICENSE
